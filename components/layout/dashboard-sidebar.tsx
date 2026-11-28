@@ -217,7 +217,7 @@ export function DashboardSidebar({
   }, [subscription?.endDate]);
 
   return (
-    <aside className={cn("flex h-full flex-col border-r bg-card transition-[width] duration-200", compact ? "w-[4.5rem]" : "w-64")}>
+    <aside className={cn("flex h-full min-h-0 flex-col border-r bg-card transition-[width] duration-200", compact ? "w-[4.5rem]" : "w-64")}>
       <div className={cn("flex h-16 items-center border-b px-4", compact && "justify-center px-2")}>
         <Link href="/dashboard" onClick={onNavigate} className="flex min-w-0 items-center gap-2">
           <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-primary text-sm font-bold text-primary-foreground">EM</span>
@@ -228,7 +228,7 @@ export function DashboardSidebar({
           )}
         </Link>
       </div>
-      <nav className="flex-1 space-y-1 overflow-y-auto p-3">
+      <nav className="sidebar-scroll min-h-0 flex-1 space-y-1 overflow-y-auto overscroll-contain p-3">
         {HOTEL_NAV_ITEMS.map((item) => (
           <SidebarItem key={item.id} item={item} collapsed={compact} onNavigate={onNavigate} />
         ))}
