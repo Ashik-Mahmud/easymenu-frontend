@@ -1,19 +1,19 @@
 "use client";
 
-import * as Icons from "lucide-react";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
-import { useTranslations } from "next-intl";
-import { ChevronDown, ChevronLeft, ChevronRight, Lock } from "lucide-react";
-import { HOTEL_NAV_ITEMS, type NavItem } from "@/config/access-control";
-import { getNavItemAccess } from "@/lib/permissions";
-import { useAuthStore } from "@/stores/auth.store";
 import { useUpgradeModalStore } from "@/components/guards/upgrade-plan-modal";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { HOTEL_NAV_ITEMS, type NavItem } from "@/config/access-control";
+import { getNavItemAccess } from "@/lib/permissions";
 import { cn } from "@/lib/utils";
+import { useAuthStore } from "@/stores/auth.store";
+import * as Icons from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronRight, Lock } from "lucide-react";
+import { useTranslations } from "next-intl";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useMemo, useState } from "react";
 
 const iconMap: Record<string, Icons.LucideIcon> = {
   "layout-dashboard": Icons.LayoutDashboard,
@@ -217,15 +217,17 @@ export function DashboardSidebar({
   }, [subscription?.endDate]);
 
   return (
-    <aside className={cn("flex h-full min-h-0 flex-col border-r bg-card transition-[width] duration-200", compact ? "w-[4.5rem]" : "w-64")}>
+    <aside className={cn("flex h-full min-h-0 flex-col border-r bg-card transition-[width] duration-200", compact ? "w-18" : "w-64")}>
       <div className={cn("flex h-16 items-center border-b px-4", compact && "justify-center px-2")}>
         <Link href="/dashboard" onClick={onNavigate} className="flex min-w-0 items-center gap-2">
           <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-primary text-sm font-bold text-primary-foreground">EM</span>
           {!compact && (
-            <span className="truncate font-semibold">
-              {hotel?.name ?? user?.name ?? "EasyMenu"}
+            <span className="truncate font-semibold text-lg">
+              {/* {hotel?.name ?? user?.name ?? "EasyMenu"} */}
+              Easy Menu
             </span>
           )}
+          
         </Link>
       </div>
       <nav className="sidebar-scroll min-h-0 flex-1 space-y-1 overflow-y-auto overscroll-contain p-3">
