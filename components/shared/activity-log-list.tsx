@@ -1,19 +1,19 @@
 "use client";
 
-import { useState } from "react";
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { Activity, Search, SearchX } from "lucide-react";
-import { useLocale, useTranslations } from "next-intl";
 import { EmptyState } from "@/components/shared/empty-state";
 import { PaginationControls } from "@/components/shared/pagination-controls";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Alert, AlertDescription } from "@/components/ui/alert";
-import { api } from "@/lib/api";
 import { useDebounce } from "@/hooks/use-debounce";
+import { api } from "@/lib/api";
 import { useAuthStore } from "@/stores/auth.store";
 import { normalizePaginatedResponse } from "@/types/pagination.types";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { Activity, Search, SearchX } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
+import { useState } from "react";
 
 interface ActivityLog {
   id: string;
@@ -95,7 +95,7 @@ export function ActivityLogList({ global = false, ownerOnly = false, title, desc
             </CardHeader>
             <CardContent className="space-y-2 text-sm text-muted-foreground">
               <div className="flex flex-wrap gap-x-4 gap-y-1">{log.entityId && <span>{labels("entityId")}: {log.entityId}</span>}{log.ipAddress && <span>{labels("ipAddress")}: {log.ipAddress}</span>}</div>
-              {log.details !== undefined && log.details !== null && <details className="rounded-lg border px-3 py-2"><summary className="cursor-pointer font-medium text-foreground">{labels("details")}</summary><pre className="mt-2 overflow-auto whitespace-pre-wrap break-words text-xs">{typeof log.details === "string" ? log.details : JSON.stringify(log.details, null, 2)}</pre></details>}
+              {log.details !== undefined && log.details !== null && <details className="rounded-lg border px-3 py-2"><summary className="cursor-pointer font-medium text-foreground">{labels("details")}</summary><pre className="mt-2 overflow-auto whitespace-pre-wrap wrap-break-word text-xs">{typeof log.details === "string" ? log.details : JSON.stringify(log.details, null, 2)}</pre></details>}
             </CardContent>
           </Card>)}
           {!query.data?.items.length && <EmptyState icon={hasFilters ? SearchX : Activity} title={hasFilters ? empty("noMatchesTitle") : labels("noActivity")} description={hasFilters ? empty("noMatchesDescription") : labels("noActivityDescription")} action={hasFilters ? { label: empty("clearFilters"), onClick: clearFilters } : undefined} />}
