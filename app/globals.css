@@ -205,3 +205,25 @@
   --primary: #E2E8F0;
   --primary-foreground: #0F172A;
 }
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .print-card,
+  .print-card * {
+    visibility: visible;
+  }
+  .print-card {
+    position: fixed;
+    left: 50%;
+    top: 24px;
+    transform: translateX(-50%);
+    width: 320px;
+    border: 1px solid #e4e4e7;
+  }
+  @page {
+    size: auto;
+    margin: 12mm;
+  }
+}

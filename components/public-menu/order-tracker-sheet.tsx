@@ -1,23 +1,23 @@
 "use client";
 
-import { useEffect } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { io } from "socket.io-client";
-import { Check, Circle, LoaderCircle } from "lucide-react";
-import { useLocale, useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
+    Sheet,
+    SheetContent,
+    SheetDescription,
+    SheetHeader,
+    SheetTitle,
 } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { api } from "@/lib/api";
 import { formatMenuPrice, isActiveOrderStatus } from "@/lib/public-menu";
 import type { PublicOrder, PublicOrderStatus } from "@/types/public-menu.types";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { Check, Circle, LoaderCircle } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
+import { useEffect } from "react";
+import { io } from "socket.io-client";
 
 const orderSteps: PublicOrderStatus[] = ["PENDING", "CONFIRMED", "PREPARING", "SERVED", "COMPLETED"];
 
@@ -147,7 +147,7 @@ export function OrderTrackerSheet({
                 </p>
               ) : (
                 <ol className="grid grid-cols-5 gap-1" aria-label={t("orderProgress")}>
-                  {orderSteps.map((step, index) => {
+                  {orderSteps?.map((step, index) => {
                     const complete = index <= getStepIndex(order.status);
                     const current = index === getStepIndex(order.status);
                     const Icon = current ? LoaderCircle : complete ? Check : Circle;
@@ -171,7 +171,7 @@ export function OrderTrackerSheet({
 
               <div className="space-y-3 rounded-xl bg-muted/50 p-4">
                 <h3 className="text-sm font-semibold">{t("orderedItems")}</h3>
-                {order.items.map((item) => (
+                {order?.items?.map((item) => (
                   <div key={item.id} className="flex justify-between gap-3 text-sm">
                     <span className="min-w-0 truncate">
                       {item.quantity} × {item.name}

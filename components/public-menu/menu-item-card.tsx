@@ -1,12 +1,12 @@
 "use client";
 
-import { useState } from "react";
-import { Minus, Plus, Utensils } from "lucide-react";
-import { useTranslations } from "next-intl";
-import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { formatMenuPrice } from "@/lib/public-menu";
 import type { PublicMenuItem } from "@/types/public-menu.types";
+import { Minus, Plus, Utensils } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { useState } from "react";
 
 interface MenuItemCardProps {
   item: PublicMenuItem;
@@ -31,7 +31,6 @@ export function MenuItemCard({
 }: MenuItemCardProps) {
   const t = useTranslations("publicMenu");
   const [failedImageUrl, setFailedImageUrl] = useState<string | null>(null);
-
   return (
     <article className="flex gap-3 rounded-xl border bg-card p-3 shadow-sm">
       <div className="min-w-0 flex-1">
@@ -90,7 +89,7 @@ export function MenuItemCard({
           )}
         </div>
       </div>
-      <div className="relative size-[5.25rem] shrink-0 overflow-hidden rounded-xl bg-muted">
+      <div className="relative size-21 shrink-0 overflow-hidden rounded-xl bg-muted">
         {item.imageUrl && failedImageUrl !== item.imageUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img

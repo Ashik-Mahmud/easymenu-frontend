@@ -1,16 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
-import { useQuery } from "@tanstack/react-query";
-import { Bell, Search, ShoppingBag, Utensils } from "lucide-react";
-import { useLocale, useTranslations } from "next-intl";
-import { toast } from "sonner";
+import { LanguageToggle } from "@/components/layout/language-toggle";
+import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { CartCheckoutSheet } from "@/components/public-menu/cart-checkout-sheet";
 import { MenuItemCard } from "@/components/public-menu/menu-item-card";
 import { OrderTrackerSheet } from "@/components/public-menu/order-tracker-sheet";
 import { ServiceRequestSheet } from "@/components/public-menu/service-request-sheet";
-import { LanguageToggle } from "@/components/layout/language-toggle";
-import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -18,14 +13,19 @@ import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { api } from "@/lib/api";
 import {
-  formatMenuPrice,
-  getActiveOrdersSnapshot,
-  getActiveOrdersStorageKey,
-  notifyActiveOrderChanges,
-  subscribeToActiveOrderChanges,
+    formatMenuPrice,
+    getActiveOrdersSnapshot,
+    getActiveOrdersStorageKey,
+    notifyActiveOrderChanges,
+    subscribeToActiveOrderChanges,
 } from "@/lib/public-menu";
 import { useCartStore, type CartItem } from "@/stores/cart.store";
 import type { PublicMenuResponse, PublicOrder } from "@/types/public-menu.types";
+import { useQuery } from "@tanstack/react-query";
+import { Bell, Search, ShoppingBag, Utensils } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { toast } from "sonner";
 
 const EMPTY_CART: CartItem[] = [];
 const EMPTY_ORDER_IDS: string[] = [];
@@ -79,7 +79,9 @@ export function PublicMenuApp({ qrToken }: { qrToken: string }) {
   const checkoutItems = useMemo(
     () => cartItems.map((item) => ({ ...item, quantity: Math.min(Math.max(Math.floor(item.quantity), 1), 20) })),
     [cartItems],
+    
   );
+
 
   useEffect(() => {
     if (activeOrderIds === null) toast.error(t("orderHistoryCouldNotLoad"));
@@ -266,7 +268,7 @@ export function PublicMenuApp({ qrToken }: { qrToken: string }) {
         </div>
       </div>
 
-      <nav className="sticky top-[4.5rem] z-20 mt-3 border-b bg-background/95 px-4 py-2 backdrop-blur">
+      <nav className="sticky top-18 z-20 mt-3 border-b bg-background/95 px-4 py-2 backdrop-blur">
         <div className="flex gap-2 overflow-x-auto">
           <Button
             type="button"
