@@ -14,6 +14,17 @@
     "perPage": "Rows per page",
     "noResults": "No results found."
   },
+  "emptyState": {
+    "noMatchesTitle": "No matching results",
+    "noMatchesDescription": "Try adjusting your search or filters.",
+    "clearFilters": "Clear filters",
+    "menuEmptyTitle": "No menu items yet",
+    "menuEmptyDescription": "Menu items will appear here once they are added.",
+    "cartEmptyDescription": "Add something from the menu to get started.",
+    "revenueEmptyTitle": "No revenue data yet",
+    "topItemsEmptyDescription": "Top-selling items will appear here after your first sales.",
+    "trialsEmptyDescription": "Hotels with trials ending soon will appear here."
+  },
   "nav": {
     "overview": "Overview", "orders": "Orders", "liveOrders": "Live Orders",
     "manualPos": "Manual POS", "serviceRequests": "Service Requests",
@@ -80,6 +91,7 @@
     "tablesOccupied": "Tables occupied", "revenueTrend": "7-day revenue trend",
     "noRevenueData": "No revenue data available yet.", "topSellingItems": "Top-selling items",
     "itemsSold": "{count} sold", "noTopItems": "No sales have been recorded yet.",
+    "noRevenueTitle": "No revenue data yet",
     "activeNotifications": "{count} pending orders",
     "serviceNotifications": "{count} service requests",
     "soundMute": "Mute sound", "soundUnmute": "Unmute sound"
@@ -98,6 +110,7 @@
     "maxTables": "Up to {count} tables", "maxStaff": "Up to {count} staff",
     "analyticsIncluded": "Analytics included", "analyticsNotIncluded": "Analytics not included",
     "contactToUpgrade": "Contact us to upgrade", "noPlans": "No plans are available right now.",
+    "noPlansDescription": "Available subscription plans will appear here.",
     "loadErrorTitle": "Could not load subscription", "loadErrorDescription": "Please refresh the page or try again later."
   },
   "admin": {
@@ -107,7 +120,8 @@
     "dataLoadErrorDescription": "Please refresh the page or try again later.",
     "totalHotels": "Total hotels", "activeHotels": "Active hotels",
     "estimatedMrr": "Estimated monthly revenue", "expiringTrials": "Trials expiring in 3 days",
-    "trialsExpiringSoon": "Trials expiring soon", "noExpiringTrials": "No trials expiring soon."
+    "trialsExpiringSoon": "Trials expiring soon", "noExpiringTrials": "No trials expiring soon.",
+    "noExpiringTrialsDescription": "Hotels with trials ending soon will appear here."
   },
   "guards": {
     "featureLocked": "This feature is locked",
@@ -151,6 +165,7 @@
     "startPreparing": "Start preparing", "markServed": "Mark served", "cancel": "Cancel",
     "addItems": "Add items", "settlePay": "Settle / Pay Bill", "grandTotal": "Grand total",
     "subtotal": "Subtotal", "vat": "VAT", "noOrders": "No orders match these filters.",
+    "noOrdersDescription": "New guest orders will appear here.",
     "paymentSettled": "Payment settled.", "paymentFailed": "Could not settle the payment.",
     "settleBill": "Settle bill", "discountOptional": "Discount (optional)",
     "paymentMethod": "Payment method", "paymentCASH": "Cash", "paymentBKASH": "bKash",
@@ -171,6 +186,7 @@
     "orderSummary": "Order summary", "cart": "Cart",
     "serviceRequestsTitle": "Service requests", "serviceRequestsDescription": "Handle guest calls and assistance requests.",
     "pending": "Pending", "resolved": "Resolved", "unknownTable": "Table",
+    "noRequestsDescription": "Guest calls and assistance requests will appear here.",
     "requestType": {
       "CALL_WAITER": "Called waiter", "REQUEST_BILL": "Requested bill",
       "NEED_WATER": "Needs water", "CLEAN_TABLE": "Clean table", "NEED_TISSUE": "Needs tissue"
@@ -178,6 +194,7 @@
     "markResolved": "Mark resolved", "requestResolved": "Request resolved.",
     "requestResolveFailed": "Could not resolve the request.", "noServiceRequests": "No requests in this view.",
     "tablesTitle": "Tables & QR codes", "tablesDescription": "Manage table access and guest QR ordering.",
+    "noTablesDescription": "Add a table to set up its QR code and ordering access.",
     "tablesLimit": "Table limit", "tablesLimitReached": "Table limit reached",
     "tablesLimitDescription": "Your plan allows up to {count} tables.",
     "capacityValue": "Capacity: {count}", "occupied": "Occupied", "available": "Available",
@@ -290,6 +307,8 @@
     "addItem": "Add {name} to cart",
     "add": "Add",
     "noResults": "No dishes match your search.",
+    "emptyMenuTitle": "No dishes available yet",
+    "emptyMenuDescription": "Please check back soon or ask a staff member for help.",
     "tableLocked": "Browse our menu. Please ask a waiter to unlock your table to place an order.",
     "serviceButton": "Call waiter or request service",
     "trackOrder": "Track order #{number}",
@@ -345,7 +364,7 @@
   },
   "notFound": {
     "title": "Page not found", "description": "The page may have moved or the link may be incorrect.",
-    "home": "Back to home", "dashboard": "Go to dashboard"
+    "back": "Go back", "home": "Back to home", "dashboard": "Go to dashboard"
   },
   "subscription": {
     "upgradeTitle": "Upgrade your plan",

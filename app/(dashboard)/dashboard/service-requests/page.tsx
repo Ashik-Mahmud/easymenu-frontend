@@ -1,6 +1,7 @@
 "use client";
 
 import { LoadingCards } from "@/components/dashboard/loading-cards";
+import { EmptyState } from "@/components/shared/empty-state";
 import { PaginationControls } from "@/components/shared/pagination-controls";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -13,7 +14,7 @@ import { useDebounce } from "@/hooks/use-debounce";
 import { normalizePaginatedResponse } from "@/types/pagination.types";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { formatDistanceToNow } from "date-fns";
-import { BellRing, CheckCircle2, Droplets, ReceiptText, Search, Sparkles } from "lucide-react";
+import { BellOff, BellRing, CheckCircle2, Droplets, ReceiptText, Search, SearchX, Sparkles } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -30,6 +31,7 @@ interface ServiceRequest {
 
 export default function ServiceRequestsPage() {
   const t = useTranslations("liveOps");
+  const empty = useTranslations("emptyState");
   const queryClient = useQueryClient();
   const isHydrated = useAuthStore((state) => state.isHydrated);
   const accessToken = useAuthStore((state) => state.accessToken);
@@ -68,6 +70,7 @@ export default function ServiceRequestsPage() {
 
   const requests = query.data?.items ?? [];
   const canResolve = role === "OWNER" || role === "MANAGER" || role === "WAITER";
+  const hasActiveFilters = Boolean(search.trim()) || view === "RESOLVED";
 
   const icons: Record<RequestType, typeof BellRing> = {
     CALL_WAITER: BellRing,
@@ -109,7 +112,17 @@ export default function ServiceRequestsPage() {
           );
         })}
       </div>
-      {!requests.length && <p className="py-12 text-center text-sm text-muted-foreground">{t("noServiceRequests")}</p>}
+      {!requests.length && (
+        <EmptyState
+          icon={hasActiveFilters ? SearchX : BellOff}
+          title={hasActiveFilters ? empty("noMatchesTitle") : t("noServiceRequests")}
+          description={hasActiveFilters ? empty("noMatchesDescription") : t("noRequestsDescription")}
+          action={hasActiveFilters ? {
+            label: empty("clearFilters"),
+            onClick: () => { setSearch(""); setView("PENDING"); setPage(1); },
+          } : undefined}
+        />
+      )}
       {query.data && (
         <PaginationControls
           meta={{ ...query.data.meta, page, limit }}

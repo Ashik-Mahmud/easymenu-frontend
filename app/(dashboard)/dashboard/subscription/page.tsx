@@ -6,6 +6,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { EmptyState } from "@/components/shared/empty-state";
 import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
 import { api } from "@/lib/api";
@@ -14,7 +15,7 @@ import { useAuthStore } from "@/stores/auth.store";
 import type { SubscriptionSummary } from "@/types/auth.types";
 import { normalizePaginatedResponse } from "@/types/pagination.types";
 import { keepPreviousData, useQueries } from "@tanstack/react-query";
-import { Check, Search } from "lucide-react";
+import { BadgeDollarSign, Check, Search, SearchX } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 
@@ -37,6 +38,7 @@ interface PlanOption {
 
 export default function SubscriptionPage() {
   const t = useTranslations("subscriptionPage");
+  const empty = useTranslations("emptyState");
   const locale = useLocale();
   const [yearly, setYearly] = useState(false);
   const [remainingDays, setRemainingDays] = useState<number | null>(null);
@@ -173,7 +175,17 @@ export default function SubscriptionPage() {
               </CardContent>
             </Card>
           ))}
-          {!plans.data?.items?.length && <p className="text-sm text-muted-foreground">{t("noPlans")}</p>}
+          {!plans.data?.items?.length && (
+            <EmptyState
+              icon={planSearch.trim() ? SearchX : BadgeDollarSign}
+              title={planSearch.trim() ? empty("noMatchesTitle") : t("noPlans")}
+              description={planSearch.trim() ? empty("noMatchesDescription") : t("noPlansDescription")}
+              action={planSearch.trim() ? {
+                label: empty("clearFilters"),
+                onClick: () => { setPlanSearch(""); setPlanPage(1); },
+              } : undefined}
+            />
+          )}
         </div>
         {plans.data && (
           <PaginationControls

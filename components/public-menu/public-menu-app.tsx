@@ -6,9 +6,9 @@ import { CartCheckoutSheet } from "@/components/public-menu/cart-checkout-sheet"
 import { MenuItemCard } from "@/components/public-menu/menu-item-card";
 import { OrderTrackerSheet } from "@/components/public-menu/order-tracker-sheet";
 import { ServiceRequestSheet } from "@/components/public-menu/service-request-sheet";
+import { EmptyState } from "@/components/shared/empty-state";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { api } from "@/lib/api";
@@ -22,7 +22,7 @@ import {
 import { useCartStore, type CartItem } from "@/stores/cart.store";
 import type { PublicMenuResponse, PublicOrder } from "@/types/public-menu.types";
 import { useQuery } from "@tanstack/react-query";
-import { Bell, Search, ShoppingBag, Utensils } from "lucide-react";
+import { Bell, Search, SearchX, ShoppingBag, UtensilsCrossed } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { toast } from "sonner";
@@ -37,6 +37,7 @@ function isStringArray(value: unknown): value is string[] {
 
 export function PublicMenuApp({ qrToken }: { qrToken: string }) {
   const t = useTranslations("publicMenu");
+  const empty = useTranslations("emptyState");
   const locale = useLocale();
   const cartItems = useCartStore((state) => state.carts[qrToken] ?? EMPTY_CART);
   const setCart = useCartStore((state) => state.setCart);
@@ -190,15 +191,12 @@ export function PublicMenuApp({ qrToken }: { qrToken: string }) {
   if (menuQuery.isError || !menu) {
     return (
       <main className="grid min-h-dvh place-items-center p-5">
-        <Card className="w-full text-center">
-          <CardHeader>
-            <div className="mx-auto mb-2 grid size-14 place-items-center rounded-2xl bg-muted text-muted-foreground">
-              <Utensils className="size-7" />
-            </div>
-            <CardTitle>{t("unavailableTitle")}</CardTitle>
-            <CardDescription>{t("unavailableDescription")}</CardDescription>
-          </CardHeader>
-        </Card>
+        <EmptyState
+          icon={UtensilsCrossed}
+          title={t("unavailableTitle")}
+          description={t("unavailableDescription")}
+          className="max-w-md"
+        />
       </main>
     );
   }
@@ -326,9 +324,15 @@ export function PublicMenuApp({ qrToken }: { qrToken: string }) {
           </section>
         ))}
         {visibleCategories.length === 0 && (
-          <p className="rounded-xl border border-dashed py-12 text-center text-sm text-muted-foreground">
-            {t("noResults")}
-          </p>
+          <EmptyState
+            icon={search.trim() ? SearchX : UtensilsCrossed}
+            title={search.trim() ? empty("noMatchesTitle") : t("emptyMenuTitle")}
+            description={search.trim() ? empty("noMatchesDescription") : t("emptyMenuDescription")}
+            action={search.trim() ? {
+              label: empty("clearFilters"),
+              onClick: () => { setSearch(""); setSelectedCategory("all"); },
+            } : undefined}
+          />
         )}
       </div>
 

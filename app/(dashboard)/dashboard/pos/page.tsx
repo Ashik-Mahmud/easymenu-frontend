@@ -4,6 +4,7 @@ import { LoadingCards } from "@/components/dashboard/loading-cards";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { EmptyState } from "@/components/shared/empty-state";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
@@ -12,7 +13,7 @@ import { api } from "@/lib/api";
 import { useAuthStore } from "@/stores/auth.store";
 import { normalizePaginatedResponse } from "@/types/pagination.types";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Minus, Plus, Search, ShoppingCart } from "lucide-react";
+import { Minus, Plus, Search, SearchX, ShoppingCart, UtensilsCrossed } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useState } from "react";
@@ -33,6 +34,7 @@ interface TableItem { id: string; name: string; isOpenForOrdering?: boolean; isO
 
 export default function PosPage() {
   const t = useTranslations("liveOps");
+  const empty = useTranslations("emptyState");
   const locale = useLocale();
   const queryClient = useQueryClient();
   const role = useAuthStore((state) => state.user?.role);
@@ -102,6 +104,7 @@ export default function PosPage() {
   const vatAmount = subtotal * (vatPercentage / 100);
   const grandTotal = subtotal + vatAmount;
   const cartCount = Object.values(cart).reduce((sum, quantity) => sum + quantity, 0);
+  const hasMenuFilters = Boolean(search.trim()) || category !== "ALL";
   const money = new Intl.NumberFormat(locale === "bn" ? "bn-BD" : "en-BD", {
     style: "currency",
     currency: "BDT",
@@ -173,7 +176,14 @@ export default function PosPage() {
             <span className="shrink-0">{money.format(item.price * cart[item.id])}</span>
           </div>
         ))}
-        {!cartItems.length && <p className="py-4 text-center text-xs text-muted-foreground">{t("emptyPosCart")}</p>}
+        {!cartItems.length && (
+          <EmptyState
+            compact
+            icon={ShoppingCart}
+            title={t("emptyPosCart")}
+            description={empty("cartEmptyDescription")}
+          />
+        )}
       </div>
       <div className="space-y-2 border-t pt-3 text-sm">
         <div className="flex justify-between"><span className="text-muted-foreground">{t("subtotal")}</span><span>{money.format(subtotal)}</span></div>
@@ -220,7 +230,17 @@ export default function PosPage() {
               );
             })}
           </div>
-          {!visibleItems.length && <p className="py-12 text-center text-sm text-muted-foreground">{t("noMenuItems")}</p>}
+          {!visibleItems.length && (
+            <EmptyState
+              icon={hasMenuFilters ? SearchX : UtensilsCrossed}
+              title={hasMenuFilters ? empty("noMatchesTitle") : empty("menuEmptyTitle")}
+              description={hasMenuFilters ? empty("noMatchesDescription") : empty("menuEmptyDescription")}
+              action={hasMenuFilters ? {
+                label: empty("clearFilters"),
+                onClick: () => { setSearch(""); setCategory("ALL"); },
+              } : undefined}
+            />
+          )}
         </div>
 
         <Card className="hidden h-fit md:block ">

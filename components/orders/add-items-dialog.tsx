@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Minus, Plus } from "lucide-react";
+import { Minus, Plus, SearchX, UtensilsCrossed } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { api } from "@/lib/api";
@@ -10,6 +10,7 @@ import { useDebounce } from "@/hooks/use-debounce";
 import { useAuthStore } from "@/stores/auth.store";
 import { normalizePaginatedResponse } from "@/types/pagination.types";
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/shared/empty-state";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 
@@ -25,6 +26,7 @@ export function AddItemsDialog({
   onOpenChange: (open: boolean) => void;
 }) {
   const t = useTranslations("liveOps");
+  const empty = useTranslations("emptyState");
   const queryClient = useQueryClient();
   const isHydrated = useAuthStore((state) => state.isHydrated);
   const accessToken = useAuthStore((state) => state.accessToken);
@@ -77,7 +79,18 @@ export function AddItemsDialog({
               </div>
             );
           })}
-          {!items.length && <p className="py-8 text-center text-sm text-muted-foreground">{t("noMenuItems")}</p>}
+          {!items.length && (
+            <EmptyState
+              compact
+              icon={search.trim() ? SearchX : UtensilsCrossed}
+              title={search.trim() ? empty("noMatchesTitle") : empty("menuEmptyTitle")}
+              description={search.trim() ? empty("noMatchesDescription") : empty("menuEmptyDescription")}
+              action={search.trim() ? {
+                label: empty("clearFilters"),
+                onClick: () => setSearch(""),
+              } : undefined}
+            />
+          )}
         </div>
         <DialogFooter showCloseButton>
           <Button disabled={selectedCount === 0 || mutation.isPending} onClick={() => mutation.mutate()}>

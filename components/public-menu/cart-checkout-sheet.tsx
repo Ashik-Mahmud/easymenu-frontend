@@ -5,6 +5,7 @@ import { Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
 import { useMutation } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
+import { EmptyState } from "@/components/shared/empty-state";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -40,6 +41,7 @@ export function CartCheckoutSheet({
   onOrderCreated,
 }: CartCheckoutSheetProps) {
   const t = useTranslations("publicMenu");
+  const empty = useTranslations("emptyState");
   const locale = useLocale();
   const [customerNote, setCustomerNote] = useState("");
   const [customerName, setCustomerName] = useState("");
@@ -116,7 +118,12 @@ export function CartCheckoutSheet({
               </div>
             ))}
             {items.length === 0 && (
-              <p className="py-6 text-center text-sm text-muted-foreground">{t("emptyCart")}</p>
+              <EmptyState
+                compact
+                icon={ShoppingBag}
+                title={t("emptyCart")}
+                description={empty("cartEmptyDescription")}
+              />
             )}
           </div>
 

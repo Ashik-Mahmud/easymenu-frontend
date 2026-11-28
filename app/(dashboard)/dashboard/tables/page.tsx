@@ -8,6 +8,7 @@ import { TableQrModal } from "@/components/tables/table-qr-modal";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { EmptyState } from "@/components/shared/empty-state";
 import { Input } from "@/components/ui/input";
 import { useDebounce } from "@/hooks/use-debounce";
 import { api } from "@/lib/api";
@@ -15,7 +16,7 @@ import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/auth.store";
 import { normalizePaginatedResponse } from "@/types/pagination.types";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Lock, Pencil, Plus, QrCode, Search, Trash2, Unlock, Users } from "lucide-react";
+import { LayoutGrid, Lock, Pencil, Plus, QrCode, Search, SearchX, Trash2, Unlock, Users } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -31,6 +32,7 @@ interface TableInfo {
 
 export default function TablesPage() {
   const t = useTranslations("liveOps");
+  const empty = useTranslations("emptyState");
   const queryClient = useQueryClient();
   const openUpgrade = useUpgradeModalStore((state) => state.setOpen);
   const isHydrated = useAuthStore((state) => state.isHydrated);
@@ -266,7 +268,18 @@ export default function TablesPage() {
         })}
 
       </div>
-      {!tables.length && <p className="py-12 text-center text-sm text-muted-foreground">{t("noTables")}</p>}
+      {!tables.length && (
+        <EmptyState
+          icon={search.trim() ? SearchX : LayoutGrid}
+          title={search.trim() ? empty("noMatchesTitle") : t("noTables")}
+          description={search.trim() ? empty("noMatchesDescription") : t("noTablesDescription")}
+          action={search.trim()
+            ? { label: empty("clearFilters"), onClick: () => { setSearch(""); setPage(1); } }
+            : canManage && !atLimit
+              ? { label: t("addTable"), onClick: addTable, icon: Plus }
+              : undefined}
+        />
+      )}
       {query?.data?.meta?.total && (
         <PaginationControls
           meta={{ ...query.data.meta, page, limit }}

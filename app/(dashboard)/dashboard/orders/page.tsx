@@ -3,6 +3,7 @@
 import { LoadingCards } from "@/components/dashboard/loading-cards";
 import { AddItemsDialog } from "@/components/orders/add-items-dialog";
 import { PaymentModal } from "@/components/orders/payment-modal";
+import { EmptyState } from "@/components/shared/empty-state";
 import { PaginationControls } from "@/components/shared/pagination-controls";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -15,7 +16,7 @@ import { useAuthStore } from "@/stores/auth.store";
 import { normalizePaginatedResponse } from "@/types/pagination.types";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { formatDistanceToNow } from "date-fns";
-import { Plus, ReceiptText, Search } from "lucide-react";
+import { Plus, ReceiptText, Search, SearchX } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -52,6 +53,7 @@ const activeStatuses: OrderStatus[] = ["PENDING", "CONFIRMED", "PREPARING", "SER
 
 export default function OrdersPage() {
   const t = useTranslations("liveOps");
+  const empty = useTranslations("emptyState");
   const locale = useLocale();
   const queryClient = useQueryClient();
   const isHydrated = useAuthStore((state) => state.isHydrated);
@@ -111,6 +113,7 @@ export default function OrdersPage() {
   const tabs: Array<"ALL_ACTIVE" | OrderStatus> = ["ALL_ACTIVE", "PENDING", "CONFIRMED", "PREPARING", "SERVED", "COMPLETED", "CANCELLED"];
   const canAddItems = role === "OWNER" || role === "MANAGER" || role === "WAITER";
   const canSettle = role === "OWNER" || role === "MANAGER";
+  const hasActiveFilters = status !== "ALL_ACTIVE" || payment !== "ALL" || Boolean(search.trim());
 
   return (
     <div className="space-y-5">
@@ -121,7 +124,7 @@ export default function OrdersPage() {
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex max-w-full gap-1 overflow-x-auto rounded-lg border p-1">
           {tabs.map((tab) => (
-            <Button key={tab} type="button" size="sm" variant={status === tab ? "secondary" : "ghost"} onClick={() => { setStatus(tab); setPage(1); }}>
+            <Button key={tab} type="button" size="sm" variant={status === tab ? "destructive" : "ghost"} onClick={() => { setStatus(tab); setPage(1); }}>
               {t(`statusTab.${tab}`)}
             </Button>
           ))}
@@ -191,7 +194,7 @@ export default function OrdersPage() {
                 </div>
                 <div className="flex justify-between border-t pt-3 font-semibold"><span>{t("grandTotal")}</span><span>{money.format(order?.grandTotal)}</span></div>
               </CardContent>
-              <CardFooter className="flex flex-wrap gap-2">
+              <CardFooter className={`flex flex-wrap gap-2 ${status === "CANCELLED" || status === "COMPLETED" ? "opacity-0" : ""}`}>
                 {nextStatus[order.status] && (
                   <>
                     <Button size="sm" onClick={() => statusMutation.mutate({ id: order.id, nextStatus: nextStatus[order.status]! })} disabled={statusMutation.isPending}>{nextStatusLabel[order.status]}</Button>
@@ -211,7 +214,17 @@ export default function OrdersPage() {
           );
         })}
       </div>
-      {!visibleOrders.length && <p className="py-12 text-center text-sm text-muted-foreground">{t("noOrders")}</p>}
+      {!visibleOrders.length && (
+        <EmptyState
+          icon={hasActiveFilters ? SearchX : ReceiptText}
+          title={hasActiveFilters ? empty("noMatchesTitle") : t("noOrders")}
+          description={hasActiveFilters ? empty("noMatchesDescription") : t("noOrdersDescription")}
+          action={hasActiveFilters ? {
+            label: empty("clearFilters"),
+            onClick: () => { setStatus("ALL_ACTIVE"); setPayment("ALL"); setSearch(""); setPage(1); },
+          } : undefined}
+        />
+      )}
       {ordersQuery.data && (
         <PaginationControls
           meta={{ ...ordersQuery.data.meta, page, limit }}

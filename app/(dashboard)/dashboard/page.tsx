@@ -2,7 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
-import { Activity, Banknote, ClipboardList, Table2 } from "lucide-react";
+import { Activity, Banknote, ChartNoAxesCombined, ClipboardList, Table2, UtensilsCrossed } from "lucide-react";
 import {
   Area,
   AreaChart,
@@ -17,6 +17,7 @@ import { api } from "@/lib/api";
 import { useAuthStore } from "@/stores/auth.store";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { EmptyState } from "@/components/shared/empty-state";
 
 interface OverviewData {
   todaySales?: number;
@@ -30,6 +31,7 @@ interface OverviewData {
 
 export default function HotelOverviewPage() {
   const t = useTranslations("dashboard");
+  const empty = useTranslations("emptyState");
   const locale = useLocale();
   const isHydrated = useAuthStore((state) => state.isHydrated);
   const accessToken = useAuthStore((state) => state.accessToken);
@@ -110,7 +112,13 @@ export default function HotelOverviewPage() {
                 </ResponsiveContainer>
               </div>
             ) : (
-              <p className="grid h-56 place-items-center text-sm text-muted-foreground">{t("noRevenueData")}</p>
+              <EmptyState
+                compact
+                className="h-56"
+                icon={ChartNoAxesCombined}
+                title={t("noRevenueTitle")}
+                description={t("noRevenueData")}
+              />
             )}
           </CardContent>
         </Card>
@@ -130,7 +138,12 @@ export default function HotelOverviewPage() {
                 ))}
               </ul>
             ) : (
-              <p className="py-8 text-center text-sm text-muted-foreground">{t("noTopItems")}</p>
+              <EmptyState
+                compact
+                icon={UtensilsCrossed}
+                title={t("noTopItems")}
+                description={empty("topItemsEmptyDescription")}
+              />
             )}
           </CardContent>
         </Card>

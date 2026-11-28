@@ -1,26 +1,41 @@
+"use client";
+
 import Link from "next/link";
-import { Home, SearchX } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { ArrowLeft, Home, LayoutDashboard, SearchX } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { buttonVariants } from "@/components/ui/button";
+import { EmptyState } from "@/components/shared/empty-state";
+import { Badge } from "@/components/ui/badge";
+import { Button, buttonVariants } from "@/components/ui/button";
 
 export default function NotFound() {
   const t = useTranslations("notFound");
+  const router = useRouter();
 
   return (
-    <main className="grid min-h-screen place-items-center bg-background p-6">
-      <div className="max-w-md text-center">
-        <div className="mx-auto mb-5 grid size-14 place-items-center rounded-2xl bg-primary/10 text-primary">
-          <SearchX className="size-7" />
-        </div>
-        <p className="text-sm font-semibold text-primary">404</p>
-        <h1 className="mt-2 text-3xl font-semibold">{t("title")}</h1>
-        <p className="mt-3 text-muted-foreground">{t("description")}</p>
-        <div className="mt-6 flex flex-wrap justify-center gap-3">
+    <main className="grid min-h-screen place-items-center bg-background p-5 sm:p-8">
+      <div className="w-full max-w-lg rounded-2xl border border-dashed bg-card/50 px-5 py-7 text-center sm:px-8 sm:py-9">
+        <Badge variant="outline" className="border-primary/20 bg-primary/5 px-3 py-1 text-primary">
+          404
+        </Badge>
+        <EmptyState
+          compact
+          icon={SearchX}
+          title={t("title")}
+          description={t("description")}
+          className="py-6"
+        />
+        <div className="flex flex-wrap justify-center gap-2">
+          <Button type="button" variant="outline" onClick={() => router.back()}>
+            <ArrowLeft />
+            {t("back")}
+          </Button>
           <Link href="/" className={buttonVariants()}>
-            <Home className="size-4" />
+            <Home />
             {t("home")}
           </Link>
           <Link href="/dashboard" className={buttonVariants({ variant: "outline" })}>
+            <LayoutDashboard />
             {t("dashboard")}
           </Link>
         </div>

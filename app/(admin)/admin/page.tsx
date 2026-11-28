@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { Building2, CircleDollarSign, Clock3, Store } from "lucide-react";
 import { LoadingCards } from "@/components/dashboard/loading-cards";
+import { EmptyState } from "@/components/shared/empty-state";
 import { api } from "@/lib/api";
 import { useAuthStore } from "@/stores/auth.store";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -82,7 +83,12 @@ export default function AdminOverviewPage() {
               ))}
             </ul>
           ) : (
-            <p className="py-6 text-center text-sm text-muted-foreground">{t("noExpiringTrials")}</p>
+            <EmptyState
+              compact
+              icon={Clock3}
+              title={t("noExpiringTrials")}
+              description={t("noExpiringTrialsDescription")}
+            />
           )}
         </CardContent>
       </Card>
