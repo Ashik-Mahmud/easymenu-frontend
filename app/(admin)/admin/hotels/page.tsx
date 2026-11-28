@@ -1,6 +1,106 @@
-import { Building2 } from "lucide-react";
-import { ModulePlaceholder } from "@/components/layout/module-placeholder";
+"use client";
+
+import { useState } from "react";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Building2, LockKeyhole, Plus, Search, SearchX } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
+import { z } from "zod";
+import { toast } from "sonner";
+import { EmptyState } from "@/components/shared/empty-state";
+import { FormDialog, type FormField } from "@/components/shared/form-dialog";
+import { PaginationControls } from "@/components/shared/pagination-controls";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { api } from "@/lib/api";
+import { useDebounce } from "@/hooks/use-debounce";
+import { useAuthStore } from "@/stores/auth.store";
+import type { SubscriptionStatus } from "@/types/auth.types";
+import { normalizePaginatedResponse } from "@/types/pagination.types";
+
+interface Plan { id: string; name: string; monthlyPrice?: number; yearlyPrice?: number }
+interface Hotel {
+  id: string;
+  name: string;
+  phone?: string | null;
+  isActive: boolean;
+  subscription?: { status?: SubscriptionStatus; endDate?: string; plan?: Plan | null } | null;
+  plan?: Plan | null;
+}
+interface RenewValues { hotelId: string; planId: string; billingCycle: "MONTHLY" | "YEARLY"; amount: number; paymentMethod: string; transactionId: string }
 
 export default function HotelsManagementPage() {
-  return <ModulePlaceholder moduleKey="hotels" icon={<Building2 className="size-7" />} />;
+  const t = useTranslations("modules.hotels");
+  const labels = useTranslations("management");
+  const shared = useTranslations("shared");
+  const empty = useTranslations("emptyState");
+  const statusLabels = useTranslations("subscriptionPage.status");
+  const locale = useLocale();
+  const { isHydrated, accessToken } = useAuthStore();
+  const queryClient = useQueryClient();
+  const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(10);
+  const [selectedHotel, setSelectedHotel] = useState<Hotel | null>(null);
+  const [renewOpen, setRenewOpen] = useState(false);
+  const debouncedSearch = useDebounce(search);
+  const query = useQuery({
+    queryKey: ["admin-hotels", page, limit, debouncedSearch],
+    enabled: isHydrated && Boolean(accessToken),
+    placeholderData: keepPreviousData,
+    queryFn: async () => {
+      const params: Record<string, string | number> = { page, limit };
+      if (debouncedSearch.trim()) params.search = debouncedSearch.trim();
+      const response = await api.get<unknown>("/hotels", { params });
+      return normalizePaginatedResponse<Hotel>(response.data, page, limit);
+    },
+  });
+  const plansQuery = useQuery({
+    queryKey: ["admin-renewal-plans"],
+    enabled: isHydrated && Boolean(accessToken),
+    queryFn: async () => {
+      const response = await api.get<unknown>("/subscriptions/plans", { params: { page: 1, limit: 100 } });
+      return normalizePaginatedResponse<Plan>(response.data, 1, 100).items;
+    },
+  });
+  const statusMutation = useMutation({
+    mutationFn: (hotel: Hotel) => api.patch(`/hotels/${hotel.id}/status`, { isActive: !hotel.isActive }),
+    onSuccess: () => { toast.success(labels("hotelStatusUpdated")); void queryClient.invalidateQueries({ queryKey: ["admin-hotels"] }); },
+    onError: () => toast.error(labels("hotelStatusUpdateFailed")),
+  });
+  const renew = useMutation({
+    mutationFn: (values: RenewValues) => api.post("/subscriptions/renew", { ...values, transactionId: values.transactionId.trim() || undefined }),
+    onSuccess: () => { toast.success(labels("subscriptionRenewed")); setRenewOpen(false); setSelectedHotel(null); void queryClient.invalidateQueries({ queryKey: ["admin-hotels"] }); },
+  });
+  const fields: FormField<RenewValues>[] = [
+    { name: "hotelId", label: labels("hotel"), type: "select", options: selectedHotel ? [{ value: selectedHotel.id, label: selectedHotel.name }] : [] },
+    { name: "planId", label: labels("plan"), type: "select", options: (plansQuery.data ?? []).map((plan) => ({ value: plan.id, label: plan.name })) },
+    { name: "billingCycle", label: labels("billingCycle"), type: "select", options: [{ value: "MONTHLY", label: labels("monthly") }, { value: "YEARLY", label: labels("yearly") }] },
+    { name: "amount", label: labels("amount"), type: "number", step: "0.01" },
+    { name: "paymentMethod", label: labels("paymentMethod"), type: "select", options: ["CASH", "BKASH", "NAGAD", "CARD"].map((value) => ({ value, label: labels(`paymentMethods.${value}`) })) },
+    { name: "transactionId", label: labels("transactionId") },
+  ];
+  return (
+    <div className="space-y-5">
+      <div><h1 className="text-2xl font-semibold">{t("title")}</h1><p className="mt-1 text-sm text-muted-foreground">{t("description")}</p></div>
+      <div className="relative max-w-sm"><Search className="absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" /><Input className="pl-8" value={search} placeholder={shared("search")} onChange={(event) => { setSearch(event.target.value); setPage(1); }} /></div>
+      {(query.isError || plansQuery.isError) ? <p role="alert" className="rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">{labels("loadFailed")}</p> : (
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          {(query.data?.items ?? []).map((hotel) => {
+            const plan = hotel.subscription?.plan ?? hotel.plan;
+            const status: SubscriptionStatus = hotel.subscription?.status ?? "EXPIRED";
+            return <Card key={hotel.id}><CardHeader className="flex flex-row items-start justify-between gap-3"><div className="min-w-0"><CardTitle className="truncate">{hotel.name}</CardTitle><p className="mt-1 text-sm text-muted-foreground">{hotel.phone ?? labels("notRecorded")}</p></div><Badge variant={hotel.isActive ? "default" : "secondary"}>{hotel.isActive ? labels("active") : labels("inactive")}</Badge></CardHeader>
+              <CardContent className="space-y-3"><div className="flex flex-wrap gap-2"><Badge variant="outline">{plan?.name ?? labels("noPlan")}</Badge><Badge variant={status === "ACTIVE" || status === "TRIALING" ? "secondary" : "destructive"}>{statusLabels(status)}</Badge></div><p className="text-xs text-muted-foreground">{labels("subscriptionEnds")}: {hotel.subscription?.endDate ? new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(new Date(hotel.subscription.endDate)) : labels("notRecorded")}</p>
+                <div className="flex flex-wrap gap-2 border-t pt-3"><Button type="button" size="sm" variant="outline" disabled={statusMutation.isPending} onClick={() => statusMutation.mutate(hotel)}><LockKeyhole />{hotel.isActive ? labels("deactivate") : labels("activate")}</Button><Button type="button" size="sm" onClick={() => { setSelectedHotel(hotel); setRenewOpen(true); }}><Plus />{labels("renewSubscription")}</Button></div>
+              </CardContent>
+            </Card>;
+          })}
+          {!query.data?.items.length && <EmptyState className="sm:col-span-2 xl:col-span-3" icon={search.trim() ? SearchX : Building2} title={search.trim() ? empty("noMatchesTitle") : labels("noHotels")} description={search.trim() ? empty("noMatchesDescription") : labels("noHotelsDescription")} action={search.trim() ? { label: empty("clearFilters"), onClick: () => { setSearch(""); setPage(1); } } : undefined} />}
+        </div>
+      )}
+      {query.data && <PaginationControls meta={{ ...query.data.meta, page, limit }} onPageChange={setPage} onLimitChange={(value) => { setLimit(value); setPage(1); }} />}
+      <FormDialog<RenewValues> key={`${selectedHotel?.id ?? "none"}-${renewOpen ? "open" : "closed"}`} open={renewOpen} onOpenChange={setRenewOpen} title={labels("renewSubscription")} description={selectedHotel?.name} submitLabel={labels("confirmRenewal")} schema={z.object({ hotelId: z.string().min(1, labels("required")), planId: z.string().min(1, labels("required")), billingCycle: z.enum(["MONTHLY", "YEARLY"]), amount: z.number().min(0), paymentMethod: z.string().min(1, labels("required")), transactionId: z.string() })} defaultValues={{ hotelId: selectedHotel?.id ?? "", planId: plansQuery.data?.[0]?.id ?? "", billingCycle: "MONTHLY", amount: plansQuery.data?.[0]?.monthlyPrice ?? 0, paymentMethod: "CASH", transactionId: "" }} fields={fields} onSubmit={(values) => renew.mutateAsync(values).then(() => undefined)} onError={() => toast.error(labels("subscriptionRenewFailed"))} />
+    </div>
+  );
 }

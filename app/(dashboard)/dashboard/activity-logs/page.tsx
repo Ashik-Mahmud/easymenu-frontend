@@ -1,6 +1,9 @@
-import { History } from "lucide-react";
-import { ModulePlaceholder } from "@/components/layout/module-placeholder";
+"use client";
+
+import { ActivityLogList } from "@/components/shared/activity-log-list";
+import { useTranslations } from "next-intl";
 
 export default function ActivityLogsPage() {
-  return <ModulePlaceholder moduleKey="activityLogs" icon={<History className="size-7" />} />;
+  const t = useTranslations("modules.activityLogs");
+  return <ActivityLogList ownerOnly title={t("title")} description={t("description")} />;
 }

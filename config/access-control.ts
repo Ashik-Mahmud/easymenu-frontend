@@ -57,7 +57,7 @@ export const HOTEL_NAV_ITEMS: NavItem[] = [
     ],
   },
   { id: "analytics", labelKey: "nav.analytics", href: "/dashboard/analytics", icon: "chart-column", roles: ["OWNER", "MANAGER"], requiredFeature: "analytics", lockedBehavior: "lock" },
-  { id: "activity-logs", labelKey: "nav.activityLogs", href: "/dashboard/activity-logs", icon: "history", roles: ["OWNER"], requiredFeature: "activityLogs" },
+  { id: "activity-logs", labelKey: "nav.activityLogs", href: "/dashboard/activity-logs", icon: "history", roles: ["SUPER_ADMIN"], requiredFeature: "activityLogs" },
   { id: "subscription", labelKey: "nav.subscription", href: "/dashboard/subscription", icon: "badge-dollar-sign", roles: ["OWNER", "MANAGER"] },
   { id: "hotel-settings", labelKey: "nav.hotelSettings", href: "/dashboard/settings", icon: "settings", roles: ["OWNER"] },
 ];
