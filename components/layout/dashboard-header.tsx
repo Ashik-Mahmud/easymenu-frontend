@@ -1,28 +1,28 @@
 "use client";
 
-import { useState } from "react";
-import Link from "next/link";
-import { useQuery } from "@tanstack/react-query";
-import { Menu, Bell, BellRing, ClipboardList, Volume2, VolumeX } from "lucide-react";
-import { useTranslations } from "next-intl";
-import { useAuthStore } from "@/stores/auth.store";
-import { api } from "@/lib/api";
-import { isDashboardSoundMuted, setDashboardSoundMuted } from "@/lib/sound";
-import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { DashboardSidebar } from "@/components/layout/dashboard-sidebar";
 import { LanguageToggle } from "@/components/layout/language-toggle";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { UserMenu } from "@/components/layout/user-menu";
+import { Button } from "@/components/ui/button";
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuGroup,
+    DropdownMenuItem,
+    DropdownMenuLabel,
+    DropdownMenuSeparator,
+    DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { api } from "@/lib/api";
+import { isDashboardSoundMuted, setDashboardSoundMuted } from "@/lib/sound";
+import { useAuthStore } from "@/stores/auth.store";
+import { useQuery } from "@tanstack/react-query";
+import { Bell, BellRing, ClipboardList, Menu, Volume2, VolumeX } from "lucide-react";
+import { useTranslations } from "next-intl";
+import Link from "next/link";
+import { useState } from "react";
 
 export function DashboardHeader() {
   const t = useTranslations("dashboard");
@@ -80,10 +80,13 @@ export function DashboardHeader() {
             <DashboardSidebar onNavigate={() => setMenuOpen(false)} />
           </SheetContent>
         </Sheet>
-        <div className="min-w-0">
-          <p className="truncate text-sm font-semibold sm:text-base">{hotel?.name ?? t("hotelDashboard")}</p>
-          {hotel?.slogan && <p className="hidden truncate text-xs text-muted-foreground sm:block">{hotel.slogan}</p>}
-        </div>
+        <Link href="/dashboard/settings" className="hidden items-center gap-2 md:flex">
+          {hotel?.logoUrl ? <img src={hotel?.logoUrl} alt="EasyMenu" width={32} height={32} className="hidden md:block rounded-md" /> : null}
+          <div className="min-w-0">
+            <p className="truncate text-sm font-semibold sm:text-base">{hotel?.name ?? t("hotelDashboard")}</p>
+            {hotel?.slogan && <p className="hidden truncate text-xs text-muted-foreground sm:block">{hotel.slogan}</p>}
+          </div>
+        </Link>
       </div>
       <div className="flex items-center gap-0.5 sm:gap-1">
         <DropdownMenu>
