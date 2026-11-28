@@ -1,0 +1,226 @@
+{
+  "common": {
+    "save": "সংরক্ষণ", "cancel": "বাতিল", "delete": "মুছে ফেলুন",
+    "edit": "সম্পাদনা", "search": "খুঁজুন", "loading": "লোড হচ্ছে",
+    "confirm": "নিশ্চিত করুন", "back": "পিছনে", "upgrade": "আপগ্রেড",
+    "locked": "লক করা", "active": "সক্রিয়", "expired": "মেয়াদোত্তীর্ণ"
+  },
+  "nav": {
+    "overview": "ওভারভিউ", "orders": "অর্ডার", "liveOrders": "লাইভ অর্ডার",
+    "manualPos": "ম্যানুয়াল POS", "serviceRequests": "সার্ভিস রিকুইস্ট",
+    "tables": "টেবিল ও QR", "menu": "মেনু", "categories": "ক্যাটাগরি",
+    "menuItems": "মেনু আইটেম", "accounting": "হিসাব", "expenses": "খরচ",
+    "profitLoss": "লাভ–লোকসান", "hr": "কর্মী ব্যবস্থাপনা", "staff": "কর্মী",
+    "attendance": "উপস্থিতি", "salaries": "বেতন", "analytics": "অ্যানালিটিক্স",
+    "activityLogs": "কার্যকলাপ লগ", "subscription": "সাবস্ক্রিপশন",
+    "hotelSettings": "হোটেল সেটিংস", "adminDashboard": "ড্যাশবোর্ড",
+    "hotels": "হোটেলসমূহ", "plans": "সাবস্ক্রিপশন প্ল্যান",
+    "branding": "চেহারা ও ব্র্যান্ডিং", "adminActivityLogs": "কার্যকলাপ লগ"
+  },
+  "auth": {
+    "login": "লগইন", "register": "রেজিস্টার", "logout": "লগআউট", "loading": "অপেক্ষা করুন...",
+    "phone": "ফোন নাম্বার", "password": "পাসওয়ার্ড", "forgotPassword": "পাসওয়ার্ড ভুলে গেছেন?",
+    "phoneRequired": "ফোন নাম্বার লিখুন।", "passwordRequired": "পাসওয়ার্ড লিখুন।",
+    "loginFailed": "লগইন করা যায়নি। তথ্য যাচাই করে আবার চেষ্টা করুন।",
+    "loginTitle": "আবার স্বাগতম", "loginDescription": "আপনার EasyMenu অ্যাকাউন্টে লগইন করুন।",
+    "noAccount": "EasyMenu-তে নতুন?", "startTrial": "১৪ দিনের ফ্রি ট্রায়াল শুরু করুন",
+    "hotelName": "হোটেলের নাম", "slogan": "স্লোগান (ঐচ্ছিক)", "hotelPhone": "হোটেলের ফোন",
+    "address": "ঠিকানা (ঐচ্ছিক)", "ownerName": "মালিকের নাম", "ownerPhone": "মালিকের ফোন",
+    "email": "ইমেইল (ঐচ্ছিক)", "hotelNameRequired": "হোটেলের নাম লিখুন।",
+    "hotelPhoneRequired": "হোটেলের ফোন নাম্বার লিখুন।", "ownerNameRequired": "মালিকের নাম লিখুন।",
+    "ownerPhoneRequired": "মালিকের ফোন নাম্বার লিখুন।", "invalidEmail": "সঠিক ইমেইল ঠিকানা লিখুন।",
+    "passwordMinimum": "পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।",
+    "registerTitle": "হোটেল অ্যাকাউন্ট তৈরি করুন", "registerDescription": "১৪ দিনের ফ্রি ট্রায়ালে রেস্টুরেন্ট পরিচালনা শুরু করুন।",
+    "trialActivated": "আপনার ১৪ দিনের ফ্রি ট্রায়াল চালু হয়েছে!",
+    "registrationFailed": "অ্যাকাউন্ট তৈরি করা যায়নি। আবার চেষ্টা করুন।",
+    "createHotel": "হোটেল অ্যাকাউন্ট তৈরি করুন", "alreadyHaveAccount": "আগে থেকেই অ্যাকাউন্ট আছে?",
+    "confirmPasswordRequired": "নতুন পাসওয়ার্ডটি নিশ্চিত করুন।", "passwordMismatch": "পাসওয়ার্ড দুটি মিলছে না।",
+    "otpInvalid": "৬ সংখ্যার কোডটি লিখুন।", "otp": "৬ সংখ্যার যাচাইকরণ কোড",
+    "newPassword": "নতুন পাসওয়ার্ড", "confirmPassword": "নতুন পাসওয়ার্ড নিশ্চিত করুন",
+    "enterPhoneForOtp": "যাচাইকরণ কোড পেতে ফোন নাম্বার লিখুন।",
+    "enterOtpAndNewPassword": "কোডটি লিখে নতুন পাসওয়ার্ড দিন।",
+    "otpSent": "নাম্বারটি নিবন্ধিত থাকলে যাচাইকরণ কোড পাঠানো হয়েছে।",
+    "otpRequestFailed": "যাচাইকরণ কোড পাঠানো যায়নি। আবার চেষ্টা করুন।",
+    "passwordReset": "পাসওয়ার্ড পরিবর্তন হয়েছে। এবার লগইন করুন।",
+    "passwordResetFailed": "পাসওয়ার্ড পরিবর্তন করা যায়নি। কোডটি যাচাই করে আবার চেষ্টা করুন।",
+    "sendOtp": "যাচাইকরণ কোড পাঠান", "resetPassword": "পাসওয়ার্ড পরিবর্তন করুন", "backToLogin": "লগইনে ফিরুন"
+  },
+  "userMenu": {
+    "changePassword": "পাসওয়ার্ড পরিবর্তন", "changePasswordDescription": "বর্তমান পাসওয়ার্ড দিয়ে নতুন পাসওয়ার্ড দিন।",
+    "currentPassword": "বর্তমান পাসওয়ার্ড", "newPassword": "নতুন পাসওয়ার্ড",
+    "confirmPassword": "নতুন পাসওয়ার্ড নিশ্চিত করুন", "savePassword": "পাসওয়ার্ড আপডেট করুন",
+    "currentPasswordRequired": "বর্তমান পাসওয়ার্ড লিখুন।",
+    "confirmPasswordRequired": "নতুন পাসওয়ার্ড নিশ্চিত করুন।",
+    "passwordMinimum": "পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।",
+    "passwordMismatch": "পাসওয়ার্ড দুটি মিলছে না।",
+    "passwordChanged": "পাসওয়ার্ড সফলভাবে পরিবর্তন হয়েছে।",
+    "passwordChangeFailed": "পাসওয়ার্ড পরিবর্তন করা যায়নি। বর্তমান পাসওয়ার্ড যাচাই করুন।",
+    "roles": {
+      "SUPER_ADMIN": "সুপার অ্যাডমিন", "OWNER": "মালিক", "MANAGER": "ম্যানেজার",
+      "CHEF": "শেফ", "WAITER": "ওয়েটার"
+    }
+  },
+  "dashboard": {
+    "openMenu": "নেভিগেশন খুলুন", "navigation": "নেভিগেশন", "hotelDashboard": "হোটেল ড্যাশবোর্ড",
+    "notifications": "নোটিফিকেশন", "comingSoon": "শীঘ্রই আসছে",
+    "collapseSidebar": "সাইডবার ছোট করুন", "trialDays": "ফ্রি ট্রায়াল · আর {days} দিন",
+    "subscriptionStatus": "{status} সাবস্ক্রিপশন", "more": "আরও",
+    "overviewTitle": "ওভারভিউ", "overviewDescription": "আজকের রেস্টুরেন্ট কার্যক্রমের সারাংশ।",
+    "dataLoadErrorTitle": "ড্যাশবোর্ড লোড করা যায়নি", "dataLoadErrorDescription": "পেজটি রিফ্রেশ করুন অথবা পরে আবার চেষ্টা করুন।",
+    "todaySales": "আজকের বিক্রি", "todayOrders": "আজকের অর্ডার", "activeOrders": "চলমান অর্ডার",
+    "tablesOccupied": "ব্যবহৃত টেবিল", "revenueTrend": "গত ৭ দিনের আয়",
+    "noRevenueData": "এখনো আয়ের তথ্য নেই।", "topSellingItems": "বেশি বিক্রি হওয়া আইটেম",
+    "itemsSold": "{count}টি বিক্রি", "noTopItems": "এখনো কোনো বিক্রির তথ্য নেই।"
+  },
+  "subscriptionPage": {
+    "title": "সাবস্ক্রিপশন ও প্ল্যান", "description": "বর্তমান প্ল্যান ও অন্যান্য বিকল্প দেখুন।",
+    "currentPlan": "বর্তমান প্ল্যান", "endsIn": "মেয়াদ শেষ হতে বাকি: {days} দিন",
+    "status": {
+      "TRIALING": "ফ্রি ট্রায়াল", "ACTIVE": "সক্রিয়", "PAST_DUE": "পেমেন্ট বাকি",
+      "CANCELLED": "বাতিল", "EXPIRED": "মেয়াদোত্তীর্ণ"
+    },
+    "tableUsage": "ব্যবহৃত টেবিল", "staffUsage": "কর্মী",
+    "availablePlans": "উপলব্ধ প্ল্যান", "plansDescription": "আপনার রেস্টুরেন্টের উপযোগী প্ল্যান বেছে নিন।",
+    "monthly": "মাসিক", "yearly": "বার্ষিক", "perMonth": "/ মাস", "perYear": "/ বছর",
+    "maxTables": "সর্বোচ্চ {count}টি টেবিল", "maxStaff": "সর্বোচ্চ {count} জন কর্মী",
+    "analyticsIncluded": "অ্যানালিটিক্স অন্তর্ভুক্ত", "analyticsNotIncluded": "অ্যানালিটিক্স নেই",
+    "contactToUpgrade": "আপগ্রেডের জন্য যোগাযোগ করুন", "noPlans": "এখন কোনো প্ল্যান নেই।",
+    "loadErrorTitle": "সাবস্ক্রিপশন লোড করা যায়নি", "loadErrorDescription": "পেজটি রিফ্রেশ করুন অথবা পরে আবার চেষ্টা করুন।"
+  },
+  "admin": {
+    "adminLabel": "অ্যাডমিন", "welcome": "স্বাগতম, {name}",
+    "overviewTitle": "প্ল্যাটফর্ম ওভারভিউ", "overviewDescription": "হোটেল ও সাবস্ক্রিপশন কার্যক্রম দেখুন।",
+    "dataLoadErrorTitle": "প্ল্যাটফর্মের তথ্য লোড করা যায়নি",
+    "dataLoadErrorDescription": "পেজটি রিফ্রেশ করুন অথবা পরে আবার চেষ্টা করুন।",
+    "totalHotels": "মোট হোটেল", "activeHotels": "সক্রিয় হোটেল",
+    "estimatedMrr": "আনুমানিক মাসিক আয়", "expiringTrials": "৩ দিনের মধ্যে ট্রায়াল শেষ",
+    "trialsExpiringSoon": "শিগগিরই ট্রায়াল শেষ হবে", "noExpiringTrials": "শিগগিরই কোনো ট্রায়াল শেষ হচ্ছে না।"
+  },
+  "guards": {
+    "featureLocked": "এই ফিচারটি লক করা",
+    "upgradeToAccess": "ফিচারটি ব্যবহার করতে আপনার প্ল্যান আপগ্রেড করুন।",
+    "lockedFeature": "{feature} লক করা। ব্যবহার করতে প্ল্যান আপগ্রেড করুন।",
+    "loading": "আপনার অ্যাক্সেস যাচাই করা হচ্ছে..."
+  },
+  "features": {
+    "analytics": "অ্যানালিটিক্স", "accounting": "হিসাব", "hr": "কর্মী ব্যবস্থাপনা",
+    "activityLogs": "কার্যকলাপ লগ", "customBranding": "কাস্টম ব্র্যান্ডিং", "pos": "POS"
+  },
+  "landing": {
+    "eyebrow": "রেস্টুরেন্ট পরিচালনা এখন আরও সহজ",
+    "headline": "রেস্টুরেন্ট পরিচালনার সহজতর উপায়",
+    "description": "QR অর্ডার, টেবিল, মেনু ও প্রতিদিনের কার্যক্রম—সবকিছু এক সহজ ওয়ার্কস্পেসে পরিচালনা করুন।",
+    "startTrial": "১৪ দিনের ফ্রি ট্রায়াল শুরু করুন", "login": "লগইন",
+    "openDashboard": "ড্যাশবোর্ড খুলুন", "trialNote": "জটিল সেটআপ ছাড়াই কয়েক মিনিটে শুরু করুন।",
+    "previewLabel": "আপনার ডিজিটাল মেনুর নমুনা",
+    "menuItemOne": "স্মোকি গ্রিলড চিকেন", "menuItemTwo": "তাজা সবজির সালাদ",
+    "menuItemThree": "ক্লাসিক চকোলেট কেক", "menuItemDetail": "তাজা তৈরি · অতিথিদের পছন্দ",
+    "previewAction": "রেস্টুরেন্টের মেনু তৈরি করুন",
+    "qrTitle": "QR অর্ডার", "qrDescription": "অতিথিরা টেবিলে বসেই মেনু দেখে অর্ডার করতে পারবেন।",
+    "operationsTitle": "একসঙ্গে পরিচালনা", "operationsDescription": "অর্ডার, টেবিল ও কর্মীদের কাজ সমন্বিত রাখুন।",
+    "insightsTitle": "ব্যবসার স্পষ্ট চিত্র", "insightsDescription": "বিক্রি ও রেস্টুরেন্টের কার্যক্রম এক নজরে দেখুন।",
+    "footer": "আরও ভালো সেবা দিতে আগ্রহী রেস্টুরেন্টের জন্য।"
+  },
+  "modules": {
+    "comingSoon": "শীঘ্রই আসছে", "placeholderTitle": "এই ওয়ার্কস্পেসটি তৈরি হচ্ছে",
+    "quickLinks": "সম্পর্কিত পেজ",
+    "orders": {
+      "title": "লাইভ অর্ডার", "description": "নতুন অর্ডার দেখুন এবং অগ্রগতি অনুসরণ করুন।",
+      "placeholder": "অতিথির নতুন অর্ডার ও রান্নাঘরের অগ্রগতি একসঙ্গে এখানে দেখা যাবে।"
+    },
+    "pos": {
+      "title": "ম্যানুয়াল POS", "description": "ডাইন-ইন ও টেকঅ্যাওয়ে অর্ডার তৈরি করুন।",
+      "placeholder": "দ্রুত হাতে অর্ডার তৈরির POS ওয়ার্কস্পেস শীঘ্রই আসছে।"
+    },
+    "serviceRequests": {
+      "title": "সার্ভিস রিকুয়েস্ট", "description": "ওয়েটার কল ও বিলের অনুরোধ দেখুন।",
+      "placeholder": "অতিথিদের কল ও বিলের অনুরোধ এখানে দেখা যাবে, যাতে কর্মীরা দ্রুত সাড়া দিতে পারেন।"
+    },
+    "tables": {
+      "title": "টেবিল ও QR কোড", "description": "টেবিল সাজান এবং অতিথিদের জন্য QR কোড তৈরি করুন।",
+      "placeholder": "ফ্লোর বিন্যাস ও অতিথিদের QR কোড এই ওয়ার্কস্পেস থেকে পরিচালনা করুন।"
+    },
+    "categories": {
+      "title": "মেনু ক্যাটাগরি", "description": "মেনুকে সহজ ক্যাটাগরিতে সাজান।",
+      "placeholder": "অতিথিরা মেনু দেখতে যে ক্যাটাগরি ব্যবহার করবেন, সেগুলো তৈরি ও সাজান।"
+    },
+    "menuItems": {
+      "title": "মেনু আইটেম", "description": "পদ, বিবরণ ও দাম পরিচালনা করুন।",
+      "placeholder": "ডিজিটাল মেনুর জন্য পদ যোগ করুন এবং তথ্য হালনাগাদ রাখুন।"
+    },
+    "expenses": {
+      "title": "খরচ", "description": "রেস্টুরেন্টের ব্যয় ও পরিচালন খরচ হিসাব রাখুন।",
+      "placeholder": "রেস্টুরেন্টের আর্থিক হিসাব গুছিয়ে রাখতে খরচ নথিভুক্ত ও পর্যালোচনা করুন।"
+    },
+    "profitLoss": {
+      "title": "লাভ ও লোকসান", "description": "আয়, ব্যয় ও ব্যবসার ফলাফল পর্যালোচনা করুন।",
+      "placeholder": "রেস্টুরেন্টের আর্থিক অবস্থার স্পষ্ট সারাংশ শীঘ্রই এখানে পাবেন।"
+    },
+    "staff": {
+      "title": "কর্মী ব্যবস্থাপনা", "description": "রেস্টুরেন্টের কর্মী ও দায়িত্ব গুছিয়ে রাখুন।",
+      "placeholder": "এক জায়গা থেকে কর্মীদের প্রোফাইল ও দায়িত্ব পরিচালনা করুন।"
+    },
+    "attendance": {
+      "title": "উপস্থিতি", "description": "কর্মীদের উপস্থিতি দেখুন ও পরিচালনা করুন।",
+      "placeholder": "উপস্থিতির হিসাব রাখুন এবং দৈনিক কর্মী-তথ্য হালনাগাদ করুন।"
+    },
+    "salaries": {
+      "title": "বেতন পরিশোধ", "description": "কর্মীদের বেতন ও পেমেন্টের হিসাব গুছিয়ে রাখুন।",
+      "placeholder": "এই ওয়ার্কস্পেসে বেতনের তথ্য ও পেমেন্টের ইতিহাস দেখুন।"
+    },
+    "analytics": {
+      "title": "অ্যানালিটিক্স", "description": "বিক্রি ও রেস্টুরেন্ট কার্যক্রমের প্রবণতা দেখুন।",
+      "placeholder": "প্রয়োজনীয় চার্ট ও ব্যবসায়িক তথ্য এখানে পাওয়া যাবে।"
+    },
+    "activityLogs": {
+      "title": "কার্যকলাপ লগ", "description": "হোটেল ওয়ার্কস্পেসে হওয়া গুরুত্বপূর্ণ পরিবর্তন দেখুন।",
+      "placeholder": "হোটেলের কার্যকলাপের খোঁজযোগ্য সময়রেখা এখানে থাকবে।"
+    },
+    "settings": {
+      "title": "হোটেল সেটিংস", "description": "হোটেলের প্রোফাইল ও ওয়ার্কস্পেসের পছন্দ পরিচালনা করুন।",
+      "placeholder": "এখানে হোটেলের তথ্য ও ওয়ার্কস্পেসের পছন্দ আপডেট করুন।"
+    },
+    "hotels": {
+      "title": "হোটেল ব্যবস্থাপনা", "description": "EasyMenu ব্যবহার করা হোটেলগুলো দেখুন ও পরিচালনা করুন।",
+      "placeholder": "হোটেলের তালিকা ও অ্যাকাউন্ট পরিচালনার টুল শীঘ্রই আসছে।"
+    },
+    "plans": {
+      "title": "সাবস্ক্রিপশন প্ল্যান", "description": "EasyMenu হোটেলগুলোর জন্য উপলভ্য প্ল্যান পরিচালনা করুন।",
+      "placeholder": "এই ওয়ার্কস্পেস থেকে সাবস্ক্রিপশন প্ল্যান তৈরি ও হালনাগাদ করুন।"
+    },
+    "adminActivityLogs": {
+      "title": "সামগ্রিক কার্যকলাপ লগ", "description": "পুরো প্ল্যাটফর্মের গুরুত্বপূর্ণ ঘটনা পর্যালোচনা করুন।",
+      "placeholder": "প্ল্যাটফর্মজুড়ে কার্যকলাপের তথ্য এখানে দেখা যাবে।"
+    }
+  },
+  "branding": {
+    "title": "চেহারা ও ব্র্যান্ডিং", "description": "প্ল্যাটফর্মজুড়ে ব্যবহৃত প্রাথমিক রং বেছে নিন।",
+    "presetDescription": "বাছাই করা ব্র্যান্ড প্রিসেট", "selected": "নির্বাচিত",
+    "lightPreset": "লাইট", "darkPreset": "ডার্ক", "previewTitle": "লাইভ প্রিভিউ",
+    "previewDescription": "পরিবর্তনগুলো সঙ্গে সঙ্গে বর্তমান ইন্টারফেসে দেখা যাবে।",
+    "primaryButton": "প্রধান বাটন", "activeBadge": "সক্রিয়",
+    "previewTabs": "রঙের প্রিভিউ ট্যাব", "activeTab": "নির্বাচিত ট্যাব", "inactiveTab": "অন্য ট্যাব"
+  },
+  "publicMenu": {
+    "title": "রেস্টুরেন্টের মেনু", "description": "আপনি অতিথিদের মেনুর QR লিংক খুলেছেন।",
+    "tokenLabel": "QR মেনু টোকেন", "placeholder": "অতিথিদের অর্ডার মেনু শীঘ্রই এখানে পাওয়া যাবে।"
+  },
+  "notFound": {
+    "title": "পেজটি পাওয়া যায়নি", "description": "পেজটি সরানো হয়ে থাকতে পারে অথবা লিংকে ভুল থাকতে পারে।",
+    "home": "হোমে ফিরুন", "dashboard": "ড্যাশবোর্ডে যান"
+  },
+  "subscription": {
+    "upgradeTitle": "প্ল্যান আপগ্রেড করুন",
+    "upgradeDescription": "এই ফিচারটি ব্যবহার করতে আপনার সাবস্ক্রিপশন আপগ্রেড করুন।",
+    "upgradeButton": "প্ল্যান দেখুন", "trialExpired": "ট্রায়ালের সময় শেষ",
+    "currentPlan": "বর্তমান প্ল্যান", "proFeature": "প্রো ফিচার"
+  },
+  "theme": {
+    "light": "লাইট", "dark": "ডার্ক", "system": "সিস্টেম",
+    "language": "ভাষা", "brandColor": "ব্র্যান্ড কালার", "theme": "থিম",
+    "brands": {
+      "orange": "কমলা", "emerald": "পান্না", "indigo": "নীল",
+      "rose": "গোলাপি", "amber": "অ্যাম্বার", "slate": "স্লেট"
+    }
+  }
+}

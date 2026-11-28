@@ -1,0 +1,226 @@
+{
+  "common": {
+    "save": "Save", "cancel": "Cancel", "delete": "Delete", "edit": "Edit",
+    "search": "Search", "loading": "Loading", "confirm": "Confirm",
+    "back": "Back", "upgrade": "Upgrade", "locked": "Locked",
+    "active": "Active", "expired": "Expired"
+  },
+  "nav": {
+    "overview": "Overview", "orders": "Orders", "liveOrders": "Live Orders",
+    "manualPos": "Manual POS", "serviceRequests": "Service Requests",
+    "tables": "Tables & QR", "menu": "Menu", "categories": "Categories",
+    "menuItems": "Menu Items", "accounting": "Accounting", "expenses": "Expenses",
+    "profitLoss": "Profit & Loss", "hr": "HR & Staff", "staff": "Staff",
+    "attendance": "Attendance", "salaries": "Salaries", "analytics": "Analytics",
+    "activityLogs": "Activity Logs", "subscription": "Subscription",
+    "hotelSettings": "Hotel Settings", "adminDashboard": "Dashboard",
+    "hotels": "Hotels", "plans": "Subscription Plans",
+    "branding": "Appearance & Branding", "adminActivityLogs": "Activity Logs"
+  },
+  "auth": {
+    "login": "Login", "register": "Register", "logout": "Logout", "loading": "Please wait...",
+    "phone": "Phone number", "password": "Password", "forgotPassword": "Forgot password?",
+    "phoneRequired": "Enter your phone number.", "passwordRequired": "Enter your password.",
+    "loginFailed": "Could not log in. Check your details and try again.",
+    "loginTitle": "Welcome back", "loginDescription": "Sign in to your EasyMenu account.",
+    "noAccount": "New to EasyMenu?", "startTrial": "Start your 14-day free trial",
+    "hotelName": "Hotel name", "slogan": "Slogan (optional)", "hotelPhone": "Hotel phone",
+    "address": "Address (optional)", "ownerName": "Owner name", "ownerPhone": "Owner phone",
+    "email": "Email (optional)", "hotelNameRequired": "Enter the hotel name.",
+    "hotelPhoneRequired": "Enter the hotel phone number.", "ownerNameRequired": "Enter the owner's name.",
+    "ownerPhoneRequired": "Enter the owner's phone number.", "invalidEmail": "Enter a valid email address.",
+    "passwordMinimum": "Password must be at least 6 characters.",
+    "registerTitle": "Create your hotel account", "registerDescription": "Start managing your restaurant with a 14-day free trial.",
+    "trialActivated": "Your 14-day free trial is active!",
+    "registrationFailed": "Could not create your account. Please try again.",
+    "createHotel": "Create hotel account", "alreadyHaveAccount": "Already have an account?",
+    "confirmPasswordRequired": "Confirm your new password.", "passwordMismatch": "Passwords do not match.",
+    "otpInvalid": "Enter the 6-digit code.", "otp": "6-digit verification code",
+    "newPassword": "New password", "confirmPassword": "Confirm new password",
+    "enterPhoneForOtp": "Enter your phone number to receive a verification code.",
+    "enterOtpAndNewPassword": "Enter the code and choose a new password.",
+    "otpSent": "If the number is registered, a verification code has been sent.",
+    "otpRequestFailed": "Could not request a verification code. Try again.",
+    "passwordReset": "Your password has been reset. Please sign in.",
+    "passwordResetFailed": "Could not reset your password. Check the code and try again.",
+    "sendOtp": "Send verification code", "resetPassword": "Reset password", "backToLogin": "Back to login"
+  },
+  "userMenu": {
+    "changePassword": "Change password", "changePasswordDescription": "Enter your current password and choose a new one.",
+    "currentPassword": "Current password", "newPassword": "New password",
+    "confirmPassword": "Confirm new password", "savePassword": "Update password",
+    "currentPasswordRequired": "Enter your current password.",
+    "confirmPasswordRequired": "Confirm your new password.",
+    "passwordMinimum": "Password must be at least 6 characters.",
+    "passwordMismatch": "Passwords do not match.",
+    "passwordChanged": "Password changed successfully.",
+    "passwordChangeFailed": "Could not change your password. Check your current password.",
+    "roles": {
+      "SUPER_ADMIN": "Super Admin", "OWNER": "Owner", "MANAGER": "Manager",
+      "CHEF": "Chef", "WAITER": "Waiter"
+    }
+  },
+  "dashboard": {
+    "openMenu": "Open navigation", "navigation": "Navigation", "hotelDashboard": "Hotel dashboard",
+    "notifications": "Notifications", "comingSoon": "Coming soon",
+    "collapseSidebar": "Collapse sidebar", "trialDays": "Free trial · {days} days left",
+    "subscriptionStatus": "{status} subscription", "more": "More",
+    "overviewTitle": "Overview", "overviewDescription": "A summary of your restaurant today.",
+    "dataLoadErrorTitle": "Could not load dashboard", "dataLoadErrorDescription": "Please refresh the page or try again later.",
+    "todaySales": "Today's sales", "todayOrders": "Today's orders", "activeOrders": "Active orders",
+    "tablesOccupied": "Tables occupied", "revenueTrend": "7-day revenue trend",
+    "noRevenueData": "No revenue data available yet.", "topSellingItems": "Top-selling items",
+    "itemsSold": "{count} sold", "noTopItems": "No sales have been recorded yet."
+  },
+  "subscriptionPage": {
+    "title": "Subscription & plans", "description": "Review your current plan and available options.",
+    "currentPlan": "Current plan", "endsIn": "Days remaining: {days}",
+    "status": {
+      "TRIALING": "Free trial", "ACTIVE": "Active", "PAST_DUE": "Payment overdue",
+      "CANCELLED": "Cancelled", "EXPIRED": "Expired"
+    },
+    "tableUsage": "Tables used", "staffUsage": "Staff used",
+    "availablePlans": "Available plans", "plansDescription": "Choose a plan that fits your restaurant.",
+    "monthly": "Monthly", "yearly": "Yearly", "perMonth": "/ month", "perYear": "/ year",
+    "maxTables": "Up to {count} tables", "maxStaff": "Up to {count} staff",
+    "analyticsIncluded": "Analytics included", "analyticsNotIncluded": "Analytics not included",
+    "contactToUpgrade": "Contact us to upgrade", "noPlans": "No plans are available right now.",
+    "loadErrorTitle": "Could not load subscription", "loadErrorDescription": "Please refresh the page or try again later."
+  },
+  "admin": {
+    "adminLabel": "Admin", "welcome": "Welcome, {name}",
+    "overviewTitle": "Platform overview", "overviewDescription": "Monitor hotels and subscription activity.",
+    "dataLoadErrorTitle": "Could not load platform overview",
+    "dataLoadErrorDescription": "Please refresh the page or try again later.",
+    "totalHotels": "Total hotels", "activeHotels": "Active hotels",
+    "estimatedMrr": "Estimated monthly revenue", "expiringTrials": "Trials expiring in 3 days",
+    "trialsExpiringSoon": "Trials expiring soon", "noExpiringTrials": "No trials expiring soon."
+  },
+  "guards": {
+    "featureLocked": "This feature is locked",
+    "upgradeToAccess": "Upgrade your plan to access this feature.",
+    "lockedFeature": "{feature} is locked. Upgrade your plan to access it.",
+    "loading": "Checking your access..."
+  },
+  "features": {
+    "analytics": "Analytics", "accounting": "Accounting", "hr": "HR",
+    "activityLogs": "Activity logs", "customBranding": "Custom branding", "pos": "POS"
+  },
+  "landing": {
+    "eyebrow": "Restaurant operations, made simpler",
+    "headline": "A better way to run your restaurant",
+    "description": "Bring QR ordering, tables, menus, and daily operations together in one simple workspace.",
+    "startTrial": "Start your 14-day free trial", "login": "Log in",
+    "openDashboard": "Open dashboard", "trialNote": "No complicated setup. Get started in minutes.",
+    "previewLabel": "A taste of your digital menu",
+    "menuItemOne": "Smoky grilled chicken", "menuItemTwo": "Garden-fresh salad",
+    "menuItemThree": "Classic chocolate cake", "menuItemDetail": "Freshly prepared · Guest favorite",
+    "previewAction": "Create your restaurant menu",
+    "qrTitle": "QR ordering", "qrDescription": "Let guests explore the menu and order from their table.",
+    "operationsTitle": "One connected workflow", "operationsDescription": "Keep orders, tables, and your team in sync.",
+    "insightsTitle": "Clear business insights", "insightsDescription": "See sales and restaurant activity at a glance.",
+    "footer": "Made for restaurants that want to serve better."
+  },
+  "modules": {
+    "comingSoon": "Coming soon", "placeholderTitle": "This workspace is taking shape",
+    "quickLinks": "Related pages",
+    "orders": {
+      "title": "Live orders", "description": "Review incoming orders and follow their progress.",
+      "placeholder": "The live order workspace will bring new guest orders and kitchen progress together."
+    },
+    "pos": {
+      "title": "Manual POS", "description": "Create dine-in and takeaway orders for your guests.",
+      "placeholder": "The point-of-sale workspace for quick manual orders is coming soon."
+    },
+    "serviceRequests": {
+      "title": "Service requests", "description": "Keep track of waiter calls and bill requests.",
+      "placeholder": "Guest calls and bill requests will appear here for your team to handle."
+    },
+    "tables": {
+      "title": "Tables & QR codes", "description": "Organize tables and prepare QR codes for guests.",
+      "placeholder": "Manage your floor layout and guest-facing QR codes from this workspace."
+    },
+    "categories": {
+      "title": "Menu categories", "description": "Organize your menu into clear categories.",
+      "placeholder": "Create and arrange the categories guests use to explore your menu."
+    },
+    "menuItems": {
+      "title": "Menu items", "description": "Manage dishes, descriptions, and prices.",
+      "placeholder": "Add dishes and keep their details consistent across your digital menu."
+    },
+    "expenses": {
+      "title": "Expenses", "description": "Track restaurant spending and operating costs.",
+      "placeholder": "Record and review expenses to keep your restaurant finances organized."
+    },
+    "profitLoss": {
+      "title": "Profit & loss", "description": "Review revenue, costs, and business performance.",
+      "placeholder": "A clear summary of your restaurant's financial performance is coming soon."
+    },
+    "staff": {
+      "title": "Staff management", "description": "Keep your restaurant team and roles organized.",
+      "placeholder": "Manage team profiles and responsibilities from one place."
+    },
+    "attendance": {
+      "title": "Attendance", "description": "Review and manage staff attendance.",
+      "placeholder": "Track attendance and keep daily staffing information up to date."
+    },
+    "salaries": {
+      "title": "Salary payments", "description": "Organize staff salary records and payments.",
+      "placeholder": "Review salary records and payment history in this workspace."
+    },
+    "analytics": {
+      "title": "Analytics", "description": "Explore trends across sales and restaurant activity.",
+      "placeholder": "Useful charts and business insights will be available here."
+    },
+    "activityLogs": {
+      "title": "Activity logs", "description": "Review important changes made in your hotel workspace.",
+      "placeholder": "A searchable timeline of hotel activity will appear here."
+    },
+    "settings": {
+      "title": "Hotel settings", "description": "Manage your hotel profile and workspace preferences.",
+      "placeholder": "Update your hotel details and workspace preferences here."
+    },
+    "hotels": {
+      "title": "Hotels management", "description": "Review and manage hotels using EasyMenu.",
+      "placeholder": "The hotel directory and account management tools are coming soon."
+    },
+    "plans": {
+      "title": "Subscription plans", "description": "Manage the plans available to EasyMenu hotels.",
+      "placeholder": "Create and maintain subscription plan options from this workspace."
+    },
+    "adminActivityLogs": {
+      "title": "Global activity logs", "description": "Review important events across the platform.",
+      "placeholder": "Platform-wide activity records will be available here."
+    }
+  },
+  "branding": {
+    "title": "Appearance & branding", "description": "Choose the primary color used across the platform.",
+    "presetDescription": "Curated brand preset", "selected": "Selected",
+    "lightPreset": "Light", "darkPreset": "Dark", "previewTitle": "Live preview",
+    "previewDescription": "Changes apply immediately across the current interface.",
+    "primaryButton": "Primary action", "activeBadge": "Active",
+    "previewTabs": "Color preview tabs", "activeTab": "Selected tab", "inactiveTab": "Other tab"
+  },
+  "publicMenu": {
+    "title": "Restaurant menu", "description": "You opened a guest menu QR link.",
+    "tokenLabel": "QR menu token", "placeholder": "The guest ordering menu will be available here soon."
+  },
+  "notFound": {
+    "title": "Page not found", "description": "The page may have moved or the link may be incorrect.",
+    "home": "Back to home", "dashboard": "Go to dashboard"
+  },
+  "subscription": {
+    "upgradeTitle": "Upgrade your plan",
+    "upgradeDescription": "Upgrade your subscription to use this feature.",
+    "upgradeButton": "View plans", "trialExpired": "Trial expired",
+    "currentPlan": "Current plan", "proFeature": "Pro feature"
+  },
+  "theme": {
+    "light": "Light", "dark": "Dark", "system": "System",
+    "language": "Language", "brandColor": "Brand color", "theme": "Theme",
+    "brands": {
+      "orange": "Orange", "emerald": "Emerald", "indigo": "Indigo",
+      "rose": "Rose", "amber": "Amber", "slate": "Slate"
+    }
+  }
+}
