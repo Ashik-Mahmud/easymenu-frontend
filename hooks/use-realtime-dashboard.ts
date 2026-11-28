@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect } from "react";
+import { playDashboardChime } from "@/lib/sound";
+import { useAuthStore } from "@/stores/auth.store";
 import { useQueryClient } from "@tanstack/react-query";
+import { useEffect } from "react";
 import { io, type Socket } from "socket.io-client";
 import { toast } from "sonner";
-import { useAuthStore } from "@/stores/auth.store";
-import { playDashboardChime } from "@/lib/sound";
 
 export function useRealtimeDashboard() {
   const accessToken = useAuthStore((state) => state.accessToken);
@@ -48,7 +48,7 @@ export function useRealtimeDashboard() {
           ? "requested bill"
           : request.type === "CALL_WAITER"
             ? "called waiter"
-            : "made a service request";
+            : request?.type === 'NEED_TISSUE' ? "needed a tissue" : "made a service request";
       toast.success(`${tableName} ${requestLabel}`);
       void queryClient.invalidateQueries({ queryKey: ["service-requests"] });
     });

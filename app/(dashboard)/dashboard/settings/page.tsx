@@ -1,20 +1,20 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { Controller, useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { z } from "zod";
-import { toast } from "sonner";
-import { useTranslations } from "next-intl";
+import { ImageUpload } from "@/components/shared/image-upload";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { ImageUpload } from "@/components/shared/image-upload";
 import { api } from "@/lib/api";
 import { useAuthStore } from "@/stores/auth.store";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useTranslations } from "next-intl";
+import { useEffect, useState } from "react";
+import { Controller, useForm } from "react-hook-form";
+import { toast } from "sonner";
+import { z } from "zod";
 
 interface HotelSettings {
   name: string;
@@ -109,7 +109,7 @@ export default function HotelSettingsPage() {
             <Button type="submit" disabled={save.isPending || query.isLoading || logoUploading}>{save.isPending ? shared("saving") : shared("save")}</Button>
           </CardContent>
         </Card>
-        <Card className="border-primary/30 bg-primary/[0.03]">
+        <Card className="border-primary/30 bg-primary/3">
           <CardHeader><CardTitle>{labels("tableUnlockTitle")}</CardTitle><CardDescription>{labels("tableUnlockDescription")}</CardDescription></CardHeader>
           <CardContent className="space-y-4">
             <label htmlFor="require-table-unlock" className="flex items-start gap-3 text-sm">
