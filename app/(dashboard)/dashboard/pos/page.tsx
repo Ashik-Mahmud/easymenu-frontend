@@ -1,24 +1,24 @@
 "use client";
 
 import { LoadingCards } from "@/components/dashboard/loading-cards";
+import { EmptyState } from "@/components/shared/empty-state";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { EmptyState } from "@/components/shared/empty-state";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { useDebounce } from "@/hooks/use-debounce";
 import { api } from "@/lib/api";
+import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/auth.store";
 import { normalizePaginatedResponse } from "@/types/pagination.types";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Minus, Plus, Search, SearchX, ShoppingCart, UtensilsCrossed } from "lucide-react";
+import { Clock, Minus, Plus, Search, SearchX, ShoppingCart, UtensilsCrossed } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
-
 interface MenuItem {
   id: string;
   name: string;
@@ -28,6 +28,8 @@ interface MenuItem {
   categoryId?: string | null;
   categoryName?: string | null;
   isAvailable?: boolean;
+  preparationTime?: number | null;
+  imageUrl?: string | null;
 }
 interface MenuCategory { id: string; name: string }
 interface TableItem { id: string; name: string; isOpenForOrdering?: boolean; isOccupied?: boolean }
@@ -211,21 +213,110 @@ export default function PosPage() {
             {visibleItems.map((item) => {
               const quantity = cart[item.id] ?? 0;
               return (
-                <Card key={item.id} className="cursor-pointer" onClick={() => setQuantity(item, quantity + 1)}>
-                  <CardHeader><CardTitle className="truncate">{item.name}</CardTitle></CardHeader>
-                  <CardContent>
-                    {item.description && <p className="mb-3 line-clamp-2 min-h-10 text-xs text-muted-foreground">{item.description}</p>}
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-semibold">{money.format(item.price)}</span>
-                      {quantity > 0 ? (
-                        <div className="flex items-center gap-1" onClick={(event) => event.stopPropagation()}>
-                          <Button type="button" size="icon-sm" variant="outline" aria-label={t("decrease")} onClick={() => setQuantity(item, quantity - 1)}><Minus /></Button>
-                          <span className="w-6 text-center font-semibold">{quantity}</span>
-                          <Button type="button" size="icon-sm" variant="outline" aria-label={t("increase")} onClick={() => setQuantity(item, quantity + 1)}><Plus /></Button>
-                        </div>
-                      ) : <Button type="button" size="sm" variant="outline" onClick={() => setQuantity(item, 1)}><Plus />{t("add")}</Button>}
+                <Card
+                  key={item.id}
+                  onClick={() => setQuantity(item, quantity + 1)}
+                  className={cn(
+                    "group relative cursor-pointer overflow-hidden rounded-xl border bg-card transition-all duration-200 hover:shadow-sm",
+                    quantity > 0
+                      ? "border-primary/50 ring-1 ring-primary/25"
+                      : "border-border/80 hover:border-primary/40"
+                  )}
+                >
+                  {/* Subtle Right-Side Blended Image Overlap (No Extra Height) */}
+                  {item.imageUrl && (
+                    <div className="pointer-events-none absolute inset-y-0 right-0 w-28 overflow-hidden">
+                      <img
+                        src={item.imageUrl}
+                        alt={item.name}
+                        loading="lazy"
+                        className="h-full w-full object-cover opacity-35 transition-all duration-300 group-hover:scale-105 group-hover:opacity-50 dark:opacity-25 dark:group-hover:opacity-40"
+                      />
+                      {/* Smooth Left & Bottom Blend into Card Surface */}
+                      <div className="absolute inset-0 bg-linear-to-r from-card via-card/70 to-transparent" />
+                      <div className="absolute inset-x-0 bottom-0 h-10 bg-linear-to-t from-card/90 to-transparent" />
                     </div>
-                  </CardContent>
+                  )}
+
+                  <div className="relative z-10 flex h-full flex-col justify-between p-3.5">
+                    {/* Top: Name, Category/Prep Meta & Description */}
+                    <div className={cn(item.imageUrl && "pr-14")}>
+                      <div className="flex items-center gap-1.5">
+                        <h3 className="truncate text-sm font-semibold tracking-tight text-foreground">
+                          {item.name}
+                        </h3>
+                      </div>
+
+                      {(item.category?.name || item.preparationTime) && (
+                        <div className="mt-1 flex items-center gap-2 text-[11px] text-muted-foreground">
+                          {item.category?.name && (
+                            <span className="truncate">{item.category.name}</span>
+                          )}
+                          {item.category?.name && item.preparationTime ? <span>•</span> : null}
+                          {item.preparationTime ? (
+                            <span className="inline-flex shrink-0 items-center gap-0.5">
+                              <Clock className="h-3 w-3" />
+                              {item.preparationTime}m
+                            </span>
+                          ) : null}
+                        </div>
+                      )}
+
+                      {item.description && (
+                        <p className="mt-1.5 line-clamp-2 min-h-8 text-xs text-muted-foreground">
+                          {item.description}
+                        </p>
+                      )}
+                    </div>
+
+                    {/* Bottom: Price & Quantity Control */}
+                    <div className="mt-3 flex items-center justify-between gap-2">
+                      <span className="text-sm font-bold text-foreground">
+                        {money.format(item.price)}
+                      </span>
+
+                      <div onClick={(event) => event.stopPropagation()}>
+                        {quantity > 0 ? (
+                          <div className="inline-flex items-center gap-1 rounded-lg border border-primary/30 bg-background/90 p-0.5 backdrop-blur-sm">
+                            <Button
+                              type="button"
+                              size="icon-sm"
+                              variant="ghost"
+                              className="h-6 w-6 rounded-md text-primary hover:bg-primary/15"
+                              aria-label={t("decrease")}
+                              onClick={() => setQuantity(item, quantity - 1)}
+                            >
+                              <Minus className="h-3.5 w-3.5" />
+                            </Button>
+                            <span className="w-5 text-center text-xs font-semibold text-primary">
+                              {quantity}
+                            </span>
+                            <Button
+                              type="button"
+                              size="icon-sm"
+                              variant="ghost"
+                              className="h-6 w-6 rounded-md text-primary hover:bg-primary/15"
+                              aria-label={t("increase")}
+                              onClick={() => setQuantity(item, quantity + 1)}
+                            >
+                              <Plus className="h-3.5 w-3.5" />
+                            </Button>
+                          </div>
+                        ) : (
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            className="h-7 gap-1 rounded-lg bg-background/85 px-2.5 text-xs backdrop-blur-sm hover:bg-primary hover:text-primary-foreground"
+                            onClick={() => setQuantity(item, 1)}
+                          >
+                            <Plus className="h-3.5 w-3.5" />
+                            {t("add")}
+                          </Button>
+                        )}
+                      </div>
+                    </div>
+                  </div>
                 </Card>
               );
             })}
