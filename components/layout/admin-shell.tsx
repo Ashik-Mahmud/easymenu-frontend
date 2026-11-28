@@ -79,7 +79,7 @@ function BrandPicker() {
           <DropdownMenuLabel>{t("brandColor")}</DropdownMenuLabel>
         </DropdownMenuGroup>
         {brandColors.map((preset) => (
-          <DropdownMenuItem key={preset.name} onSelect={() => setBrand(preset.name)}>
+          <DropdownMenuItem key={preset.name} onClick={() => setBrand(preset.name)}>
             <span className="size-3 rounded-full" style={{ backgroundColor: preset.color }} />
             <span className="capitalize">{t(`brands.${preset.name}`)}</span>
             {brand === preset.name && <span className="ml-auto">✓</span>}

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ChevronDown, LogOut, UserRound } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
@@ -38,6 +38,7 @@ export function UserMenu() {
   const t = useTranslations("userMenu");
   const authT = useTranslations("auth");
   const router = useRouter();
+  const queryClient = useQueryClient();
   const { user, logout } = useAuthStore();
   const [dialogOpen, setDialogOpen] = useState(false);
 
@@ -71,6 +72,7 @@ export function UserMenu() {
 
   function signOut() {
     logout();
+    queryClient.clear();
     router.replace("/login");
   }
 
@@ -103,10 +105,10 @@ export function UserMenu() {
             </DropdownMenuLabel>
           </DropdownMenuGroup>
           <DropdownMenuSeparator />
-          <DropdownMenuItem onSelect={() => setDialogOpen(true)}>
+          <DropdownMenuItem onClick={() => setDialogOpen(true)}>
             {t("changePassword")}
           </DropdownMenuItem>
-          <DropdownMenuItem onSelect={signOut} className="text-destructive focus:text-destructive">
+          <DropdownMenuItem onClick={signOut} className="text-destructive focus:text-destructive">
             <LogOut className="mr-2 size-4" />
             {authT("logout")}
           </DropdownMenuItem>
