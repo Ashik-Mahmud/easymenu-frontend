@@ -6,20 +6,19 @@ import { PaginationControls } from "@/components/shared/pagination-controls";
 import { TableFormDialog } from "@/components/tables/table-form-dialog";
 import { TableQrModal } from "@/components/tables/table-qr-modal";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { useDebounce } from "@/hooks/use-debounce";
 import { api } from "@/lib/api";
+import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/auth.store";
 import { normalizePaginatedResponse } from "@/types/pagination.types";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Lock, Plus, QrCode, Search, Unlock } from "lucide-react";
+import { Lock, Pencil, Plus, QrCode, Search, Trash2, Unlock, Users } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
-
 interface TableInfo {
   id: string;
   name: string;
@@ -120,43 +119,155 @@ export default function TablesPage() {
         <Input className="pl-8" value={search} onChange={(event) => { setSearch(event.target.value); setPage(1); }} placeholder={t("searchTables")} />
       </div>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-        {tables.map((table) => (
-          <Card key={table.id}>
-            <CardHeader className="flex flex-row items-start justify-between gap-3">
-              <div><CardTitle>{table.name}</CardTitle><p className="mt-1 text-xs text-muted-foreground">{t("capacityValue", { count: table.capacity })}</p></div>
-              <Badge variant={table.isOccupied ? "destructive" : "default"}>{table.isOccupied ? t("occupied") : t("available")}</Badge>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              <p className="text-sm text-muted-foreground">{t("activeOrdersCount", { count: table.activeOrdersCount ?? 0 })}</p>
-              {canOrdering && (
-                <Button
-                  type="button"
-                  className="w-full"
-                  variant={table.isOpenForOrdering ? "default" : "outline"}
-                  disabled={orderingMutation.isPending}
-                  onClick={() => orderingMutation.mutate({ id: table.id, isOpenForOrdering: !table.isOpenForOrdering })}
-                >
-                  {table.isOpenForOrdering ? <Unlock /> : <Lock />}
-                  {table.isOpenForOrdering ? t("openForOrdering") : t("orderingLocked")}
-                </Button>
-              )}
-            </CardContent>
-            <CardFooter className="flex flex-wrap gap-2">
-              <Button type="button" size="sm" variant="outline" onClick={() => { setQrTable(table); setQrOpen(true); }}><QrCode />{t("qrCode")}</Button>
-              {canManage && (
-                <>
-                  <Button type="button" size="sm" variant="outline" onClick={() => { setFormTable(table); setFormOpen(true); }}>{t("edit")}</Button>
-                  <Button type="button" size="sm" variant="destructive" disabled={deleteMutation.isPending} onClick={() => {
-                    if (window.confirm(t("deleteTableConfirm", { name: table.name }))) deleteMutation.mutate(table.id);
-                  }}>{t("delete")}</Button>
-                </>
-              )}
-            </CardFooter>
-          </Card>
-        ))}
+     
+        {tables.map((table) => {
+          const activeOrders = table.activeOrdersCount ?? 0;
+
+          return (
+            <div key={table.id} className="group flex flex-col items-center">
+
+              {/* Main Minimalistic Tabletop Card */}
+              <Card
+                className={cn(
+                  "flex w-full flex-1 flex-col justify-between rounded-2xl border bg-card shadow-xs transition-all duration-200 hover:shadow-md",
+                  table.isOccupied
+                    ? "border-rose-500/30"
+                    : "border-border hover:border-primary/40"
+                )}
+              >
+                <CardHeader className="flex flex-row items-start justify-between gap-3 pb-3">
+                  <div className="min-w-0">
+                    <CardTitle className="truncate text-base font-semibold tracking-tight">
+                      {table.name}
+                    </CardTitle>
+                    <p className="mt-1 inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+                      <Users className="h-3.5 w-3.5" />
+                      {t("capacityValue", { count: table.capacity })}
+                    </p>
+                  </div>
+
+                  <span
+                    className={cn(
+                      "inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium",
+                      table.isOccupied
+                        ? "bg-rose-500/10 text-rose-600 dark:text-rose-400"
+                        : "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                    )}
+                  >
+                    <span
+                      className={cn(
+                        "h-1.5 w-1.5 rounded-full",
+                        table.isOccupied ? "bg-rose-500" : "bg-emerald-500"
+                      )}
+                    />
+                    {table.isOccupied ? t("occupied") : t("available")}
+                  </span>
+                </CardHeader>
+
+                <CardContent className="space-y-3 pb-4">
+                  <div className="flex items-center justify-between rounded-xl bg-muted/40 px-3 py-2 text-xs">
+                    <span className="text-muted-foreground">
+                      {t("activeOrdersCount", { count: activeOrders })}
+                    </span>
+                    <span
+                      className={cn(
+                        "font-semibold",
+                        activeOrders > 0 ? "text-foreground" : "text-muted-foreground"
+                      )}
+                    >
+                      {activeOrders}
+                    </span>
+                  </div>
+
+                  {canOrdering && (
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant={table.isOpenForOrdering ? "default" : "outline"}
+                      className="h-9 w-full gap-2 rounded-xl text-xs font-medium"
+                      disabled={orderingMutation.isPending}
+                      onClick={() =>
+                        orderingMutation.mutate({
+                          id: table.id,
+                          isOpenForOrdering: !table.isOpenForOrdering,
+                        })
+                      }
+                    >
+                      {table.isOpenForOrdering ? (
+                        <Unlock className="h-3.5 w-3.5" />
+                      ) : (
+                        <Lock className="h-3.5 w-3.5" />
+                      )}
+                      {table.isOpenForOrdering
+                        ? t("openForOrdering")
+                        : t("orderingLocked")}
+                    </Button>
+                  )}
+                </CardContent>
+
+                <CardFooter className="flex items-center justify-between gap-2 border-t px-4 py-2.5">
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    className="h-8 gap-1.5 px-2.5 text-xs font-medium"
+                    onClick={() => {
+                      setQrTable(table);
+                      setQrOpen(true);
+                    }}
+                  >
+                    <QrCode className="h-3.5 w-3.5" />
+                    {t("qrCode")}
+                  </Button>
+
+                  {canManage && (
+                    <div className="flex items-center gap-1">
+                      <Button
+                        type="button"
+                        size="icon"
+                        variant="ghost"
+                        className="h-8 w-8 text-muted-foreground hover:text-foreground"
+                        title={t("edit")}
+                        aria-label={t("edit")}
+                        onClick={() => {
+                          setFormTable(table);
+                          setFormOpen(true);
+                        }}
+                      >
+                        <Pencil className="h-3.5 w-3.5" />
+                      </Button>
+                      <Button
+                        type="button"
+                        size="icon"
+                        variant="ghost"
+                        className="h-8 w-8 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                        title={t("delete")}
+                        aria-label={t("delete")}
+                        disabled={deleteMutation.isPending}
+                        onClick={() => {
+                          if (
+                            window.confirm(
+                              t("deleteTableConfirm", { name: table.name })
+                            )
+                          ) {
+                            deleteMutation.mutate(table.id);
+                          }
+                        }}
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </Button>
+                    </div>
+                  )}
+                </CardFooter>
+              </Card>
+
+            </div>
+          );
+        })}
+
       </div>
       {!tables.length && <p className="py-12 text-center text-sm text-muted-foreground">{t("noTables")}</p>}
-      {query?.data?.meta?.total  && (
+      {query?.data?.meta?.total && (
         <PaginationControls
           meta={{ ...query.data.meta, page, limit }}
           onPageChange={setPage}
