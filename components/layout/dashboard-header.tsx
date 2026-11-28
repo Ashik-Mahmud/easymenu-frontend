@@ -17,6 +17,7 @@ import {
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { api } from "@/lib/api";
 import { isDashboardSoundMuted, setDashboardSoundMuted } from "@/lib/sound";
+import { normalizePaginatedResponse } from "@/types/pagination.types";
 import { useAuthStore } from "@/stores/auth.store";
 import { useQuery } from "@tanstack/react-query";
 import { Bell, BellRing, ClipboardList, Menu, Volume2, VolumeX } from "lucide-react";
@@ -33,26 +34,16 @@ export function DashboardHeader() {
   const [muted, setMuted] = useState(() => isDashboardSoundMuted());
 
   const notifications = useQuery({
-    queryKey: ["dashboard-notifications"],
+    queryKey: ["dashboard-notifications", 1, 1, "PENDING", false],
     enabled: isHydrated && Boolean(accessToken),
     queryFn: async () => {
       const [ordersResponse, requestsResponse] = await Promise.all([
-        api.get<unknown>("/orders"),
-        api.get<unknown>("/orders/service-requests"),
+        api.get<unknown>("/orders", { params: { page: 1, limit: 1, status: "PENDING" } }),
+        api.get<unknown>("/orders/service-requests", { params: { page: 1, limit: 1, isResolved: false } }),
       ]);
-      const orderPayload = ordersResponse.data as
-        | unknown[]
-        | { items?: unknown[] };
-      const requestPayload = requestsResponse.data as
-        | unknown[]
-        | { items?: unknown[] };
-      const orders = Array.isArray(orderPayload) ? orderPayload : orderPayload.items ?? [];
-      const requests = Array.isArray(requestPayload) ? requestPayload : requestPayload.items ?? [];
       return {
-        pendingOrders: (orders as Array<{ status?: string }>).filter((order) => order.status === "PENDING").length,
-        unresolvedRequests: (requests as Array<{ status?: string; resolvedAt?: string | null }>).filter(
-          (request) => request.status === "PENDING" || (!request.status && !request.resolvedAt),
-        ).length,
+        pendingOrders: normalizePaginatedResponse(ordersResponse.data, 1, 1).meta.total,
+        unresolvedRequests: normalizePaginatedResponse(requestsResponse.data, 1, 1).meta.total,
       };
     },
   });

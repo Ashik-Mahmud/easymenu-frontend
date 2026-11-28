@@ -7,13 +7,15 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { useDebounce } from "@/hooks/use-debounce";
 import { api } from "@/lib/api";
 import { useAuthStore } from "@/stores/auth.store";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { normalizePaginatedResponse } from "@/types/pagination.types";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Minus, Plus, Search, ShoppingCart } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 
 interface MenuItem {
@@ -26,6 +28,7 @@ interface MenuItem {
   categoryName?: string | null;
   isAvailable?: boolean;
 }
+interface MenuCategory { id: string; name: string }
 interface TableItem { id: string; name: string; isOpenForOrdering?: boolean; isOccupied?: boolean }
 
 export default function PosPage() {
@@ -38,50 +41,64 @@ export default function PosPage() {
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("ALL");
   const [cart, setCart] = useState<Record<string, number>>({});
+  const [cartCatalog, setCartCatalog] = useState<Record<string, MenuItem>>({});
   const [orderType, setOrderType] = useState<"DINE_IN" | "TAKEAWAY">("DINE_IN");
   const [tableId, setTableId] = useState("");
   const [customerName, setCustomerName] = useState("");
   const [customerPhone, setCustomerPhone] = useState("");
   const [customerNote, setCustomerNote] = useState("");
   const [summaryOpen, setSummaryOpen] = useState(false);
+  const debouncedSearch = useDebounce(search);
 
-  const posQuery = useQuery({
-    queryKey: ["pos-menu-tables"],
+  const menuQuery = useQuery({
+    queryKey: ["pos-menu-items", 1, 50, true, debouncedSearch, category],
+    enabled: isHydrated && Boolean(accessToken),
+    placeholderData: keepPreviousData,
+    queryFn: async () => {
+      const params: Record<string, string | number | boolean> = {
+        page: 1,
+        limit: 50,
+        isAvailable: true,
+      };
+      if (debouncedSearch.trim()) params.search = debouncedSearch.trim();
+      if (category !== "ALL") params.categoryId = category;
+      const response = await api.get<unknown>("/menu/items", { params });
+      return normalizePaginatedResponse<MenuItem>(response.data, 1, 50);
+    },
+  });
+  const categoriesQuery = useQuery({
+    queryKey: ["menu-categories", 1, 100],
     enabled: isHydrated && Boolean(accessToken),
     queryFn: async () => {
-      const [menuResponse, tablesResponse, hotelResponse] = await Promise.all([
-        api.get<unknown>("/menu/items", { params: { isAvailable: true } }),
-        api.get<unknown>("/tables"),
+      const response = await api.get<unknown>("/menu/categories", { params: { page: 1, limit: 100 } });
+      return normalizePaginatedResponse<MenuCategory>(response.data, 1, 100);
+    },
+  });
+  const supportQuery = useQuery({
+    queryKey: ["pos-support-data", 1, 100],
+    enabled: isHydrated && Boolean(accessToken),
+    queryFn: async () => {
+      const [tablesResponse, hotelResponse] = await Promise.all([
+        api.get<unknown>("/tables", { params: { page: 1, limit: 100 } }),
         api.get<unknown>("/hotels/me").catch(() => ({ data: null })),
       ]);
-      const menuPayload = menuResponse.data as unknown[] | { items?: unknown[] };
-      const tablePayload = tablesResponse.data as unknown[] | { items?: unknown[] };
       const hotelPayload = hotelResponse.data as { vatPercentage?: number } | null;
       return {
-        items: (Array.isArray(menuPayload) ? menuPayload : menuPayload.items ?? []) as MenuItem[],
-        tables: (Array.isArray(tablePayload) ? tablePayload : tablePayload.items ?? []) as TableItem[],
+        tables: normalizePaginatedResponse<TableItem>(tablesResponse.data, 1, 100).items,
         vatPercentage: Number(hotelPayload?.vatPercentage ?? 0),
       };
     },
   });
 
-  const items = useMemo(() => posQuery.data?.items ?? [], [posQuery.data?.items]);
-  const categories = useMemo(
-    () => Array.from(new Map(items.map((item) => {
-      const id = item.category?.id ?? item.categoryId ?? item.categoryName ?? "UNCATEGORIZED";
-      const name = item.category?.name ?? item.categoryName ?? t("uncategorized");
-      return [id, name] as const;
-    })).entries()),
-    [items, t],
-  );
-  const visibleItems = items.filter((item) => {
-    const itemCategory = item.category?.id ?? item.categoryId ?? item.categoryName ?? "UNCATEGORIZED";
-    return (category === "ALL" || itemCategory === category) &&
-      item.name.toLowerCase().includes(search.trim().toLowerCase());
-  });
-  const cartItems = items.filter((item) => (cart[item.id] ?? 0) > 0);
+  const items = menuQuery.data?.items ?? [];
+  const categories = categoriesQuery.data?.items ?? [];
+  const visibleItems = items;
+  const cartItems = Object.entries(cart)
+    .filter(([, quantity]) => quantity > 0)
+    .map(([itemId]) => cartCatalog[itemId])
+    .filter((item): item is MenuItem => Boolean(item));
   const subtotal = cartItems.reduce((sum, item) => sum + item.price * (cart[item.id] ?? 0), 0);
-  const vatPercentage = posQuery.data?.vatPercentage ?? 0;
+  const vatPercentage = supportQuery.data?.vatPercentage ?? 0;
   const vatAmount = subtotal * (vatPercentage / 100);
   const grandTotal = subtotal + vatAmount;
   const cartCount = Object.values(cart).reduce((sum, quantity) => sum + quantity, 0);
@@ -119,11 +136,13 @@ export default function PosPage() {
   if (!canUsePos) {
     return <Alert><AlertTitle>{t("accessRestricted")}</AlertTitle><AlertDescription>{t("accessRestrictedDescription")}</AlertDescription></Alert>;
   }
-  if (posQuery.isPending) return <div className="space-y-5"><h1 className="text-2xl font-semibold">{t("manualPosTitle")}</h1><LoadingCards count={6} /></div>;
-  if (posQuery.isError) return <Alert variant="destructive"><AlertTitle>{t("loadErrorTitle")}</AlertTitle><AlertDescription>{t("loadErrorDescription")}</AlertDescription></Alert>;
+  if (menuQuery.isPending || categoriesQuery.isPending || supportQuery.isPending) return <div className="space-y-5"><h1 className="text-2xl font-semibold">{t("manualPosTitle")}</h1><LoadingCards count={6} /></div>;
+  if (menuQuery.isError || categoriesQuery.isError || supportQuery.isError) return <Alert variant="destructive"><AlertTitle>{t("loadErrorTitle")}</AlertTitle><AlertDescription>{t("loadErrorDescription")}</AlertDescription></Alert>;
 
-  const setQuantity = (itemId: string, quantity: number) =>
-    setCart((current) => ({ ...current, [itemId]: Math.max(0, quantity) }));
+  const setQuantity = (item: MenuItem, quantity: number) => {
+    setCartCatalog((current) => ({ ...current, [item.id]: item }));
+    setCart((current) => ({ ...current, [item.id]: Math.max(0, quantity) }));
+  };
 
   const summary = (
     <div className="space-y-4">
@@ -136,7 +155,7 @@ export default function PosPage() {
           <Label htmlFor="pos-table">{t("tableRequired")}</Label>
           <select id="pos-table" className="h-8 w-full rounded-lg border border-input bg-background px-2.5 text-sm" value={tableId} onChange={(event) => setTableId(event.target.value)}>
             <option value="">{t("selectTable")}</option>
-            {(posQuery.data?.tables ?? []).filter((table) => table.isOpenForOrdering !== false).map((table) => (
+            {(supportQuery.data?.tables ?? []).filter((table) => table.isOpenForOrdering !== false).map((table) => (
               <option key={table.id} value={table.id}>{table.name}</option>
             ))}
           </select>
@@ -176,13 +195,13 @@ export default function PosPage() {
           <div className="relative"><Search className="absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" /><Input className="pl-8" value={search} onChange={(event) => setSearch(event.target.value)} placeholder={t("searchMenu")} /></div>
           <div className="flex gap-1 overflow-x-auto rounded-lg border p-1">
             <Button type="button" size="sm" variant={category === "ALL" ? "secondary" : "ghost"} onClick={() => setCategory("ALL")}>{t("allCategories")}</Button>
-            {categories.map(([id, name]) => <Button key={id} type="button" size="sm" variant={category === id ? "secondary" : "ghost"} onClick={() => setCategory(id)}>{name}</Button>)}
+            {categories.map((menuCategory) => <Button key={menuCategory.id} type="button" size="sm" variant={category === menuCategory.id ? "secondary" : "ghost"} onClick={() => setCategory(menuCategory.id)}>{menuCategory.name}</Button>)}
           </div>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {visibleItems.map((item) => {
               const quantity = cart[item.id] ?? 0;
               return (
-                <Card key={item.id} className="cursor-pointer" onClick={() => setQuantity(item.id, quantity + 1)}>
+                <Card key={item.id} className="cursor-pointer" onClick={() => setQuantity(item, quantity + 1)}>
                   <CardHeader><CardTitle className="truncate">{item.name}</CardTitle></CardHeader>
                   <CardContent>
                     {item.description && <p className="mb-3 line-clamp-2 min-h-10 text-xs text-muted-foreground">{item.description}</p>}
@@ -190,11 +209,11 @@ export default function PosPage() {
                       <span className="font-semibold">{money.format(item.price)}</span>
                       {quantity > 0 ? (
                         <div className="flex items-center gap-1" onClick={(event) => event.stopPropagation()}>
-                          <Button type="button" size="icon-sm" variant="outline" aria-label={t("decrease")} onClick={() => setQuantity(item.id, quantity - 1)}><Minus /></Button>
+                          <Button type="button" size="icon-sm" variant="outline" aria-label={t("decrease")} onClick={() => setQuantity(item, quantity - 1)}><Minus /></Button>
                           <span className="w-6 text-center font-semibold">{quantity}</span>
-                          <Button type="button" size="icon-sm" variant="outline" aria-label={t("increase")} onClick={() => setQuantity(item.id, quantity + 1)}><Plus /></Button>
+                          <Button type="button" size="icon-sm" variant="outline" aria-label={t("increase")} onClick={() => setQuantity(item, quantity + 1)}><Plus /></Button>
                         </div>
-                      ) : <Button type="button" size="sm" variant="outline" onClick={() => setQuantity(item.id, 1)}><Plus />{t("add")}</Button>}
+                      ) : <Button type="button" size="sm" variant="outline" onClick={() => setQuantity(item, 1)}><Plus />{t("add")}</Button>}
                     </div>
                   </CardContent>
                 </Card>

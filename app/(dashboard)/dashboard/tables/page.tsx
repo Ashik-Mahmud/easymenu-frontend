@@ -2,16 +2,20 @@
 
 import { LoadingCards } from "@/components/dashboard/loading-cards";
 import { useUpgradeModalStore } from "@/components/guards/upgrade-plan-modal";
+import { PaginationControls } from "@/components/shared/pagination-controls";
 import { TableFormDialog } from "@/components/tables/table-form-dialog";
 import { TableQrModal } from "@/components/tables/table-qr-modal";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { useDebounce } from "@/hooks/use-debounce";
 import { api } from "@/lib/api";
 import { useAuthStore } from "@/stores/auth.store";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Lock, Plus, QrCode, Unlock } from "lucide-react";
+import { normalizePaginatedResponse } from "@/types/pagination.types";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Lock, Plus, QrCode, Search, Unlock } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -39,14 +43,28 @@ export default function TablesPage() {
   const [formOpen, setFormOpen] = useState(false);
   const [qrTable, setQrTable] = useState<TableInfo | null>(null);
   const [qrOpen, setQrOpen] = useState(false);
+  const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(10);
+  const debouncedSearch = useDebounce(search);
 
   const query = useQuery({
-    queryKey: ["tables"],
+    queryKey: ["tables", page, limit, debouncedSearch],
+    enabled: isHydrated && Boolean(accessToken),
+    placeholderData: keepPreviousData,
+    queryFn: async () => {
+      const params: Record<string, string | number> = { page, limit };
+      if (debouncedSearch.trim()) params.search = debouncedSearch.trim();
+      const response = await api.get<unknown>("/tables", { params });
+      return normalizePaginatedResponse<TableInfo>(response.data, page, limit);
+    },
+  });
+  const tableCountQuery = useQuery({
+    queryKey: ["tables", "plan-count", 1, 1],
     enabled: isHydrated && Boolean(accessToken),
     queryFn: async () => {
-      const response = await api.get<unknown>("/tables");
-      const payload = response.data as unknown[] | { items?: unknown[] };
-      return (Array.isArray(payload) ? payload : payload.items ?? []) as TableInfo[];
+      const response = await api.get<unknown>("/tables", { params: { page: 1, limit: 1 } });
+      return normalizePaginatedResponse<TableInfo>(response.data, 1, 1).meta.total;
     },
   });
   const orderingMutation = useMutation({
@@ -67,12 +85,13 @@ export default function TablesPage() {
     onError: () => toast.error(t("tableDeleteFailed")),
   });
 
-  if (query.isPending) return <div className="space-y-5"><h1 className="text-2xl font-semibold">{t("tablesTitle")}</h1><LoadingCards count={6} /></div>;
-  if (query.isError) return <Alert variant="destructive"><AlertTitle>{t("loadErrorTitle")}</AlertTitle><AlertDescription>{t("loadErrorDescription")}</AlertDescription></Alert>;
+  if (query.isPending || tableCountQuery.isPending) return <div className="space-y-5"><h1 className="text-2xl font-semibold">{t("tablesTitle")}</h1><LoadingCards count={6} /></div>;
+  if (query.isError || tableCountQuery.isError) return <Alert variant="destructive"><AlertTitle>{t("loadErrorTitle")}</AlertTitle><AlertDescription>{t("loadErrorDescription")}</AlertDescription></Alert>;
 
-  const tables = query.data ?? [];
+  const tables = query.data?.items ?? [];
+  const tableTotal = tableCountQuery.data ?? 0;
   const maxTables = subscription?.maxTables ?? subscription?.plan?.maxTables ?? 0;
-  const atLimit = maxTables > 0 && tables.length >= maxTables;
+  const atLimit = maxTables > 0 && tableTotal >= maxTables;
   const canManage = role === "OWNER" || role === "MANAGER";
   const canOrdering = canManage || role === "WAITER";
 
@@ -96,6 +115,10 @@ export default function TablesPage() {
         )}
       </div>
       {atLimit && <Alert><Lock className="size-4" /><AlertTitle>{t("tablesLimitReached")}</AlertTitle><AlertDescription>{t("tablesLimitDescription", { count: maxTables })}</AlertDescription></Alert>}
+      <div className="relative max-w-sm">
+        <Search className="absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
+        <Input className="pl-8" value={search} onChange={(event) => { setSearch(event.target.value); setPage(1); }} placeholder={t("searchTables")} />
+      </div>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {tables.map((table) => (
           <Card key={table.id}>
@@ -133,6 +156,13 @@ export default function TablesPage() {
         ))}
       </div>
       {!tables.length && <p className="py-12 text-center text-sm text-muted-foreground">{t("noTables")}</p>}
+      {query?.data?.meta?.total  && (
+        <PaginationControls
+          meta={{ ...query.data.meta, page, limit }}
+          onPageChange={setPage}
+          onLimitChange={(nextLimit) => { setLimit(nextLimit); setPage(1); }}
+        />
+      )}
       <TableFormDialog key={formTable?.id ?? "new"} table={formTable} open={formOpen} onOpenChange={setFormOpen} />
       <TableQrModal hotelName={hotel?.name ?? ""} table={qrTable} open={qrOpen} onOpenChange={setQrOpen} canRegenerate={canManage} />
     </div>

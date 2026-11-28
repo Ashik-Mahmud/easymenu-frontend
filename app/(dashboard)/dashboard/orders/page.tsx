@@ -3,22 +3,32 @@
 import { LoadingCards } from "@/components/dashboard/loading-cards";
 import { AddItemsDialog } from "@/components/orders/add-items-dialog";
 import { PaymentModal } from "@/components/orders/payment-modal";
+import { PaginationControls } from "@/components/shared/pagination-controls";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { useDebounce } from "@/hooks/use-debounce";
 import { api } from "@/lib/api";
 import { useAuthStore } from "@/stores/auth.store";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { normalizePaginatedResponse } from "@/types/pagination.types";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { formatDistanceToNow } from "date-fns";
 import { Plus, ReceiptText, Search } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 
 type OrderStatus = "PENDING" | "CONFIRMED" | "PREPARING" | "SERVED" | "COMPLETED" | "CANCELLED";
-interface OrderItem { id?: string; name: string; quantity: number; price: number }
+interface OrderItem {
+  id?: string;
+  name?: string;
+  quantity: number;
+  price?: number;
+  unitPrice?: number;
+  menuItem?: { name?: string } | null;
+}
 interface Order {
   id: string;
   invoiceNumber: string;
@@ -50,16 +60,23 @@ export default function OrdersPage() {
   const [status, setStatus] = useState<"ALL_ACTIVE" | OrderStatus>("ALL_ACTIVE");
   const [payment, setPayment] = useState<"ALL" | "UNPAID" | "PAID">("ALL");
   const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(10);
+  const debouncedSearch = useDebounce(search);
   const [selectedAddOrder, setSelectedAddOrder] = useState<string | null>(null);
   const [selectedPaymentOrder, setSelectedPaymentOrder] = useState<Order | null>(null);
 
   const ordersQuery = useQuery({
-    queryKey: ["orders"],
+    queryKey: ["orders", page, limit, debouncedSearch, status, payment],
     enabled: isHydrated && Boolean(accessToken),
+    placeholderData: keepPreviousData,
     queryFn: async () => {
-      const response = await api.get<unknown>("/orders");
-      const payload = response.data as unknown[] | { items?: unknown[] };
-      return (Array.isArray(payload) ? payload : payload.items ?? []) as Order[];
+      const params: Record<string, string | number> = { page, limit };
+      if (debouncedSearch.trim()) params.search = debouncedSearch.trim();
+      if (status !== "ALL_ACTIVE") params.status = status;
+      if (payment !== "ALL") params.paymentStatus = payment;
+      const response = await api.get<unknown>("/orders", { params });
+      return normalizePaginatedResponse<Order>(response.data, page, limit);
     },
   });
 
@@ -79,21 +96,10 @@ export default function OrdersPage() {
     currency: "BDT",
     maximumFractionDigits: 2,
   });
-  const filtered = useMemo(() => {
-    const needle = search.trim().toLowerCase();
-    return (ordersQuery.data ?? []).filter((order) => {
-      const statusMatch =
-        status === "ALL_ACTIVE" ? activeStatuses.includes(order.status) : order.status === status;
-      const paymentMatch = payment === "ALL" || order.paymentStatus === payment;
-      const tableName = order.table?.name ?? order.tableName ?? "";
-      const textMatch =
-        !needle ||
-        order.invoiceNumber?.toLowerCase().includes(needle) ||
-        tableName.toLowerCase().includes(needle) ||
-        order.customerPhone?.toLowerCase().includes(needle);
-      return statusMatch && paymentMatch && textMatch;
-    });
-  }, [ordersQuery.data, payment, search, status]);
+  const orders = ordersQuery.data?.items ?? [];
+  const visibleOrders = status === "ALL_ACTIVE"
+    ? orders.filter((order) => activeStatuses.includes(order.status))
+    : orders;
 
   if (ordersQuery.isPending) {
     return <div className="space-y-5"><h1 className="text-2xl font-semibold">{t("liveOrdersTitle")}</h1><LoadingCards count={6} /></div>;
@@ -115,7 +121,7 @@ export default function OrdersPage() {
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex max-w-full gap-1 overflow-x-auto rounded-lg border p-1">
           {tabs.map((tab) => (
-            <Button key={tab} type="button" size="sm" variant={status === tab ? "secondary" : "ghost"} onClick={() => setStatus(tab)}>
+            <Button key={tab} type="button" size="sm" variant={status === tab ? "secondary" : "ghost"} onClick={() => { setStatus(tab); setPage(1); }}>
               {t(`statusTab.${tab}`)}
             </Button>
           ))}
@@ -123,9 +129,9 @@ export default function OrdersPage() {
         <div className="flex gap-2">
           <div className="relative min-w-0 flex-1 lg:w-64 lg:flex-none">
             <Search className="absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
-            <Input className="pl-8" value={search} onChange={(event) => setSearch(event.target.value)} placeholder={t("searchOrders")} />
+            <Input className="pl-8" value={search} onChange={(event) => { setSearch(event.target.value); setPage(1); }} placeholder={t("searchOrders")} />
           </div>
-          <select aria-label={t("paymentStatus")} className="h-8 rounded-lg border border-input bg-background px-2 text-sm" value={payment} onChange={(event) => setPayment(event.target.value as "ALL" | "UNPAID" | "PAID")}>
+          <select aria-label={t("paymentStatus")} className="h-8 rounded-lg border border-input bg-background px-2 text-sm" value={payment} onChange={(event) => { setPayment(event.target.value as "ALL" | "UNPAID" | "PAID"); setPage(1); }}>
             <option value="ALL">{t("paymentAll")}</option>
             <option value="UNPAID">{t("UNPAID")}</option>
             <option value="PAID">{t("PAID")}</option>
@@ -133,7 +139,7 @@ export default function OrdersPage() {
         </div>
       </div>
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-        {filtered.map((order) => {
+        {visibleOrders.map((order) => {
           const tableName = order.table?.name ?? order.tableName;
           const nextStatus: Partial<Record<OrderStatus, OrderStatus>> = {
             PENDING: "CONFIRMED",
@@ -176,10 +182,10 @@ export default function OrdersPage() {
                   </div>
                 )}
                 <div className="space-y-2">
-                  {order?.items?.map((item: any, index) => (
-                    <div key={item.id ?? `${item?.menuItem?.name}-${index}`} className="flex justify-between gap-3 text-sm">
-                      <span className="min-w-0 truncate">{item?.quantity}× {item?.menuItem?.name}</span>
-                      <span className="shrink-0 text-muted-foreground">{money.format(item?.unitPrice * item.quantity)}</span>
+                  {order?.items?.map((item, index) => (
+                    <div key={item.id ?? `${item.menuItem?.name ?? item.name}-${index}`} className="flex justify-between gap-3 text-sm">
+                      <span className="min-w-0 truncate">{item.quantity}× {item.menuItem?.name ?? item.name}</span>
+                      <span className="shrink-0 text-muted-foreground">{money.format((item.unitPrice ?? item.price ?? 0) * item.quantity)}</span>
                     </div>
                   ))}
                 </div>
@@ -205,7 +211,14 @@ export default function OrdersPage() {
           );
         })}
       </div>
-      {!filtered.length && <p className="py-12 text-center text-sm text-muted-foreground">{t("noOrders")}</p>}
+      {!visibleOrders.length && <p className="py-12 text-center text-sm text-muted-foreground">{t("noOrders")}</p>}
+      {ordersQuery.data && (
+        <PaginationControls
+          meta={{ ...ordersQuery.data.meta, page, limit }}
+          onPageChange={setPage}
+          onLimitChange={(nextLimit) => { setLimit(nextLimit); setPage(1); }}
+        />
+      )}
       <AddItemsDialog orderId={selectedAddOrder} open={Boolean(selectedAddOrder)} onOpenChange={(open) => !open && setSelectedAddOrder(null)} />
       <PaymentModal key={selectedPaymentOrder?.id ?? "none"} order={selectedPaymentOrder} open={Boolean(selectedPaymentOrder)} onOpenChange={(open) => !open && setSelectedPaymentOrder(null)} />
     </div>

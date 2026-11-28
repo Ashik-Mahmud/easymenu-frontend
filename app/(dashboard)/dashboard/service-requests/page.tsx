@@ -1,15 +1,19 @@
 "use client";
 
 import { LoadingCards } from "@/components/dashboard/loading-cards";
+import { PaginationControls } from "@/components/shared/pagination-controls";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import { api } from "@/lib/api";
 import { useAuthStore } from "@/stores/auth.store";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useDebounce } from "@/hooks/use-debounce";
+import { normalizePaginatedResponse } from "@/types/pagination.types";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { formatDistanceToNow } from "date-fns";
-import { BellRing, CheckCircle2, Droplets, ReceiptText, Sparkles } from "lucide-react";
+import { BellRing, CheckCircle2, Droplets, ReceiptText, Search, Sparkles } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -31,13 +35,23 @@ export default function ServiceRequestsPage() {
   const accessToken = useAuthStore((state) => state.accessToken);
   const role = useAuthStore((state) => state.user?.role);
   const [view, setView] = useState<"PENDING" | "RESOLVED">("PENDING");
+  const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(10);
+  const debouncedSearch = useDebounce(search);
   const query = useQuery({
-    queryKey: ["service-requests"],
+    queryKey: ["service-requests", page, limit, debouncedSearch, view],
     enabled: isHydrated && Boolean(accessToken),
+    placeholderData: keepPreviousData,
     queryFn: async () => {
-      const response = await api.get<unknown>("/orders/service-requests");
-      const payload = response.data as unknown[] | { items?: unknown[] };
-      return (Array.isArray(payload) ? payload : payload.items ?? []) as ServiceRequest[];
+      const params: Record<string, string | number | boolean> = {
+        page,
+        limit,
+        isResolved: view === "RESOLVED",
+      };
+      if (debouncedSearch.trim()) params.search = debouncedSearch.trim();
+      const response = await api.get<unknown>("/orders/service-requests", { params });
+      return normalizePaginatedResponse<ServiceRequest>(response.data, page, limit);
     },
   });
   const resolveMutation = useMutation({
@@ -52,10 +66,7 @@ export default function ServiceRequestsPage() {
   if (query.isPending) return <div className="space-y-5"><h1 className="text-2xl font-semibold">{t("serviceRequestsTitle")}</h1><LoadingCards count={4} /></div>;
   if (query.isError) return <Alert variant="destructive"><AlertTitle>{t("loadErrorTitle")}</AlertTitle><AlertDescription>{t("loadErrorDescription")}</AlertDescription></Alert>;
 
-  const requests = (query.data ?? []).filter((request) => {
-    const resolved = request.isResolved || Boolean(request.createdAt && request.createdAt < new Date().toISOString() && request.isResolved);
-    return view === "RESOLVED" ? resolved : !resolved;
-  });
+  const requests = query.data?.items ?? [];
   const canResolve = role === "OWNER" || role === "MANAGER" || role === "WAITER";
 
   const icons: Record<RequestType, typeof BellRing> = {
@@ -69,8 +80,12 @@ export default function ServiceRequestsPage() {
     <div className="space-y-5">
       <div><h1 className="text-2xl font-semibold">{t("serviceRequestsTitle")}</h1><p className="mt-1 text-sm text-muted-foreground">{t("serviceRequestsDescription")}</p></div>
       <div className="flex w-fit rounded-lg border p-1">
-        <Button type="button" size="sm" variant={view === "PENDING" ? "secondary" : "ghost"} onClick={() => setView("PENDING")}>{t("pending")}</Button>
-        <Button type="button" size="sm" variant={view === "RESOLVED" ? "secondary" : "ghost"} onClick={() => setView("RESOLVED")}>{t("resolved")}</Button>
+        <Button type="button" size="sm" variant={view === "PENDING" ? "secondary" : "ghost"} onClick={() => { setView("PENDING"); setPage(1); }}>{t("pending")}</Button>
+        <Button type="button" size="sm" variant={view === "RESOLVED" ? "secondary" : "ghost"} onClick={() => { setView("RESOLVED"); setPage(1); }}>{t("resolved")}</Button>
+      </div>
+      <div className="relative max-w-sm">
+        <Search className="absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
+        <Input className="pl-8" value={search} onChange={(event) => { setSearch(event.target.value); setPage(1); }} placeholder={t("searchRequests")} />
       </div>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {requests.map((request) => {
@@ -95,6 +110,13 @@ export default function ServiceRequestsPage() {
         })}
       </div>
       {!requests.length && <p className="py-12 text-center text-sm text-muted-foreground">{t("noServiceRequests")}</p>}
+      {query.data && (
+        <PaginationControls
+          meta={{ ...query.data.meta, page, limit }}
+          onPageChange={setPage}
+          onLimitChange={(nextLimit) => { setLimit(nextLimit); setPage(1); }}
+        />
+      )}
     </div>
   );
 }

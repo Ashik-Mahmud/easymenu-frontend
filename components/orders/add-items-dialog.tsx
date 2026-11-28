@@ -1,12 +1,14 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Minus, Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { api } from "@/lib/api";
+import { useDebounce } from "@/hooks/use-debounce";
 import { useAuthStore } from "@/stores/auth.store";
+import { normalizePaginatedResponse } from "@/types/pagination.types";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -28,19 +30,19 @@ export function AddItemsDialog({
   const accessToken = useAuthStore((state) => state.accessToken);
   const [search, setSearch] = useState("");
   const [quantities, setQuantities] = useState<Record<string, number>>({});
+  const debouncedSearch = useDebounce(search);
   const menuQuery = useQuery({
-    queryKey: ["menu-items", "available"],
+    queryKey: ["menu-items", "available", debouncedSearch, 1, 50],
     enabled: open && isHydrated && Boolean(accessToken),
+    placeholderData: keepPreviousData,
     queryFn: async () => {
-      const response = await api.get<unknown>("/menu/items", { params: { isAvailable: true } });
-      const payload = response.data as unknown[] | { items?: unknown[] };
-      return (Array.isArray(payload) ? payload : payload.items ?? []) as MenuItem[];
+      const params: Record<string, string | number | boolean> = { isAvailable: true, page: 1, limit: 50 };
+      if (debouncedSearch.trim()) params.search = debouncedSearch.trim();
+      const response = await api.get<unknown>("/menu/items", { params });
+      return normalizePaginatedResponse<MenuItem>(response.data, 1, 50).items;
     },
   });
-  const items = useMemo(
-    () => (menuQuery.data ?? []).filter((item) => item.name.toLowerCase().includes(search.toLowerCase())),
-    [menuQuery.data, search],
-  );
+  const items = menuQuery.data ?? [];
   const mutation = useMutation({
     mutationFn: () =>
       api.post(`/orders/${orderId}/items`, {

@@ -1,16 +1,20 @@
 "use client";
 
 import { LoadingCards } from "@/components/dashboard/loading-cards";
+import { PaginationControls } from "@/components/shared/pagination-controls";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
 import { api } from "@/lib/api";
+import { useDebounce } from "@/hooks/use-debounce";
 import { useAuthStore } from "@/stores/auth.store";
 import type { SubscriptionSummary } from "@/types/auth.types";
-import { useQueries } from "@tanstack/react-query";
-import { Check } from "lucide-react";
+import { normalizePaginatedResponse } from "@/types/pagination.types";
+import { keepPreviousData, useQueries } from "@tanstack/react-query";
+import { Check, Search } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 
@@ -36,6 +40,10 @@ export default function SubscriptionPage() {
   const locale = useLocale();
   const [yearly, setYearly] = useState(false);
   const [remainingDays, setRemainingDays] = useState<number | null>(null);
+  const [planSearch, setPlanSearch] = useState("");
+  const [planPage, setPlanPage] = useState(1);
+  const [planLimit, setPlanLimit] = useState(10);
+  const debouncedPlanSearch = useDebounce(planSearch);
   const isHydrated = useAuthStore((state) => state.isHydrated);
   const accessToken = useAuthStore((state) => state.accessToken);
   const results = useQueries({
@@ -46,9 +54,15 @@ export default function SubscriptionPage() {
         enabled: isHydrated && Boolean(accessToken),
       },
       {
-        queryKey: ["subscriptions", "plans"],
-        queryFn: async () => (await api.get<{items: PlanOption[], meta: {total: number, page: number, limit: number, totalPages: number}}>("/subscriptions/plans")).data,
+        queryKey: ["subscriptions", "plans", planPage, planLimit, debouncedPlanSearch],
+        queryFn: async () => {
+          const params: Record<string, string | number> = { page: planPage, limit: planLimit };
+          if (debouncedPlanSearch.trim()) params.search = debouncedPlanSearch.trim();
+          const response = await api.get<unknown>("/subscriptions/plans", { params });
+          return normalizePaginatedResponse<PlanOption>(response.data, planPage, planLimit);
+        },
         enabled: isHydrated && Boolean(accessToken),
+        placeholderData: keepPreviousData,
       },
     ],
   });
@@ -132,8 +146,17 @@ export default function SubscriptionPage() {
             <Button type="button" size="sm" variant={yearly ? "secondary" : "ghost"} onClick={() => setYearly(true)}>{t("yearly")}</Button>
           </div>
         </div>
+        <div className="relative max-w-sm">
+          <Search className="absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            className="pl-8"
+            value={planSearch}
+            onChange={(event) => { setPlanSearch(event.target.value); setPlanPage(1); }}
+            placeholder={t("searchPlans")}
+          />
+        </div>
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {(plans.data?.items ?? [])?.map((plan) => (
+          {(plans.data?.items ?? []).map((plan) => (
             <Card key={plan.id} className="flex flex-col">
               <CardHeader>
                 <CardTitle>{plan.name}</CardTitle>
@@ -152,6 +175,13 @@ export default function SubscriptionPage() {
           ))}
           {!plans.data?.items?.length && <p className="text-sm text-muted-foreground">{t("noPlans")}</p>}
         </div>
+        {plans.data && (
+          <PaginationControls
+            meta={{ ...plans.data.meta, page: planPage, limit: planLimit }}
+            onPageChange={setPlanPage}
+            onLimitChange={(nextLimit) => { setPlanLimit(nextLimit); setPlanPage(1); }}
+          />
+        )}
       </section>
     </div>
   );

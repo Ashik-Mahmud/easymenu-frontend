@@ -5,6 +5,15 @@
     "confirm": "নিশ্চিত করুন", "back": "পিছনে", "upgrade": "আপগ্রেড",
     "locked": "লক করা", "active": "সক্রিয়", "expired": "মেয়াদোত্তীর্ণ"
   },
+  "pagination": {
+    "showing": "{from}–{to} দেখানো হচ্ছে",
+    "of": "মোট {total}টির মধ্যে",
+    "previous": "আগের",
+    "next": "পরের",
+    "page": "{totalPages}টির মধ্যে পৃষ্ঠা {page}",
+    "perPage": "প্রতি পৃষ্ঠায়",
+    "noResults": "কোনো ফলাফল পাওয়া যায়নি।"
+  },
   "nav": {
     "overview": "ওভারভিউ", "orders": "অর্ডার", "liveOrders": "লাইভ অর্ডার",
     "manualPos": "ম্যানুয়াল POS", "serviceRequests": "সার্ভিস রিকুইস্ট",
@@ -77,6 +86,7 @@
   },
   "subscriptionPage": {
     "title": "সাবস্ক্রিপশন ও প্ল্যান", "description": "বর্তমান প্ল্যান ও অন্যান্য বিকল্প দেখুন।",
+    "searchPlans": "প্ল্যান খুঁজুন",
     "currentPlan": "বর্তমান প্ল্যান", "endsIn": "মেয়াদ শেষ হতে বাকি: {days} দিন",
     "status": {
       "TRIALING": "ফ্রি ট্রায়াল", "ACTIVE": "সক্রিয়", "PAST_DUE": "পেমেন্ট বাকি",
@@ -131,7 +141,8 @@
       "ALL_ACTIVE": "সব চলমান", "PENDING": "পেন্ডিং", "CONFIRMED": "নিশ্চিত",
       "PREPARING": "প্রস্তুত হচ্ছে", "SERVED": "পরিবেশন করা হয়েছে", "COMPLETED": "সম্পন্ন", "CANCELLED": "বাতিল"
     },
-    "searchOrders": "ইনভয়েস, টেবিল বা ফোন", "paymentStatus": "পেমেন্ট স্ট্যাটাস",
+    "searchOrders": "ইনভয়েস, টেবিল বা ফোন", "searchRequests": "রিকুয়েস্ট খুঁজুন",
+    "searchTables": "টেবিল খুঁজুন", "paymentStatus": "পেমেন্ট স্ট্যাটাস",
     "paymentAll": "সব পেমেন্ট", "UNPAID": "বাকি", "PAID": "পরিশোধিত",
     "DINE_IN": "ডাইন-ইন", "TAKEAWAY": "টেকঅ্যাওয়ে", "PENDING": "পেন্ডিং",
     "CONFIRMED": "নিশ্চিত", "PREPARING": "প্রস্তুত হচ্ছে", "SERVED": "পরিবেশন করা হয়েছে",
