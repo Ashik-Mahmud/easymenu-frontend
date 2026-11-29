@@ -90,7 +90,7 @@ export default function MenuItemsPage() {
       const { isAvailable, ...rest } = payload;
 
       return item
-        ? api.patch(`/menu/items/${item.id}`, payload)
+        ? api.patch(`/menu/items/${item.id}`, rest)
         : api.post("/menu/items", rest);
     },
     onSuccess: () => {
