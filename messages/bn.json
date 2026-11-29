@@ -161,6 +161,14 @@
   },
   "liveOps": {
     "liveOrdersTitle": "লাইভ অর্ডার", "liveOrdersDescription": "নতুন অর্ডার দেখুন এবং অগ্রগতি অনুসরণ করুন।",
+    "liveActivity": "লাইভ কার্যক্রম",
+    "pendingOrdersCount": "{count}টি অর্ডার",
+    "requestsCount": "{count}টি রিকুয়েস্ট",
+    "viewDetails": "দেখুন", "viewAllOrders": "সব অর্ডার দেখুন", "viewAllRequests": "সব রিকুয়েস্ট",
+    "quickConfirm": "নিশ্চিত", "quickResolve": "সমাধান", "closeQuickView": "লাইভ কার্যক্রম বন্ধ করুন",
+    "quickOrderDetails": "অর্ডারের বিস্তারিত", "quickOrderLoadFailed": "অর্ডারের বিস্তারিত লোড করা যায়নি।",
+    "quickLoading": "অর্ডারের বিস্তারিত লোড হচ্ছে...", "noOrderItems": "এই অর্ডারে কোনো আইটেম নেই।",
+    "customerNote": "অতিথির নোট",
     "statusUpdated": "অর্ডারের স্ট্যাটাস আপডেট হয়েছে।", "statusUpdateFailed": "অর্ডারের স্ট্যাটাস আপডেট করা যায়নি।",
     "statusTab": {
       "ALL_ACTIVE": "সব চলমান", "PENDING": "পেন্ডিং", "CONFIRMED": "নিশ্চিত",

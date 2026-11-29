@@ -30,12 +30,14 @@ export function useRealtimeDashboard() {
         `New Order #${order.invoiceNumber ?? "—"}${tableName ? ` from ${tableName}` : ""}`,
       );
       void queryClient.invalidateQueries({ queryKey: ["orders"] });
+      void queryClient.invalidateQueries({ queryKey: ["orders", "quick-view"] });
       void queryClient.invalidateQueries({ queryKey: ["tables"] });
       void queryClient.invalidateQueries({ queryKey: ["dashboard", "overview"] });
       void queryClient.invalidateQueries({ queryKey: ["dashboard-overview"] });
     });
     socket.on("order:updated", () => {
       void queryClient.invalidateQueries({ queryKey: ["orders"] });
+      void queryClient.invalidateQueries({ queryKey: ["orders", "quick-view"] });
       void queryClient.invalidateQueries({ queryKey: ["tables"] });
       void queryClient.invalidateQueries({ queryKey: ["dashboard", "overview"] });
       void queryClient.invalidateQueries({ queryKey: ["dashboard-overview"] });
@@ -51,9 +53,11 @@ export function useRealtimeDashboard() {
             : request?.type === 'NEED_TISSUE' ? "needed a tissue" : "made a service request";
       toast.success(`${tableName} ${requestLabel}`);
       void queryClient.invalidateQueries({ queryKey: ["service-requests"] });
+      void queryClient.invalidateQueries({ queryKey: ["service-requests", "quick-view"] });
     });
     socket.on("service-request:resolved", () => {
       void queryClient.invalidateQueries({ queryKey: ["service-requests"] });
+      void queryClient.invalidateQueries({ queryKey: ["service-requests", "quick-view"] });
     });
     socket.on("table:updated", () => {
       void queryClient.invalidateQueries({ queryKey: ["tables"] });

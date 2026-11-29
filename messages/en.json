@@ -161,6 +161,14 @@
   },
   "liveOps": {
     "liveOrdersTitle": "Live orders", "liveOrdersDescription": "Review incoming orders and follow their progress.",
+    "liveActivity": "Live Activity",
+    "pendingOrdersCount": "{count, plural, one {# Order} other {# Orders}}",
+    "requestsCount": "{count, plural, one {# Request} other {# Requests}}",
+    "viewDetails": "View", "viewAllOrders": "View all orders", "viewAllRequests": "All requests",
+    "quickConfirm": "Confirm", "quickResolve": "Resolve", "closeQuickView": "Close live activity",
+    "quickOrderDetails": "Order details", "quickOrderLoadFailed": "Could not load order details.",
+    "quickLoading": "Loading order details...", "noOrderItems": "No items found on this order.",
+    "customerNote": "Customer note",
     "statusUpdated": "Order status updated.", "statusUpdateFailed": "Could not update the order status.",
     "statusTab": {
       "ALL_ACTIVE": "All Active", "PENDING": "Pending", "CONFIRMED": "Confirmed",
