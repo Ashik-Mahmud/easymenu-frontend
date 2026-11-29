@@ -1,20 +1,20 @@
 "use client";
 
-import { useState } from "react";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { Controller, useForm, type DefaultValues, type FieldValues, type Path } from "react-hook-form";
-import type { ZodType } from "zod";
-import { useTranslations } from "next-intl";
+import { ImageUpload } from "@/components/shared/image-upload";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { ImageUpload } from "@/components/shared/image-upload";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useTranslations } from "next-intl";
+import { useState } from "react";
+import { Controller, useForm, type DefaultValues, type FieldValues, type Path } from "react-hook-form";
+import type { ZodType } from "zod";
 
 export interface FormField<T extends FieldValues> {
   name: Path<T>;
   label: string;
-  type?: "text" | "email" | "tel" | "password" | "number" | "date" | "textarea" | "select" | "checkbox" | "image";
+  type?: "text" | "email" | "tel" | "password" | "number" | "date" | "datetime" | "textarea" | "select" | "checkbox" | "image";
   placeholder?: string;
   options?: Array<{ value: string; label: string }>;
   step?: string;
@@ -122,6 +122,14 @@ export function FormDialog<T extends FieldValues>({
                       <option key={option.value} value={option.value}>{option.label}</option>
                     ))}
                   </select>
+                ) :  field.type === "datetime" ? (
+                  <Input
+                    id={id}
+                    type="datetime-local"
+                    step={field.step}
+                    placeholder={field.placeholder}
+                    {...registration}
+                  />
                 ) : field.type !== "checkbox" ? (
                   <Input
                     id={id}

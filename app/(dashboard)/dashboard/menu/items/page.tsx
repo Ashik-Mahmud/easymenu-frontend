@@ -125,7 +125,7 @@ export default function MenuItemsPage() {
   const money = new Intl.NumberFormat(locale === "bn" ? "bn-BD" : "en-BD", { style: "currency", currency: "BDT", maximumFractionDigits: 2 });
   const fields: FormField<MenuItemValues>[] = [
     { name: "name", label: labels("name") },
-    { name: "categoryId", label: labels("category"), type: "select", options: categories.map((item) => ({ value: item.id, label: item.name })) },
+    { name: "categoryId", label: labels("category"), type: "select", options: categories?.map((item) => ({ value: item.id, label: item.name })) },
     { name: "price", label: labels("price"), type: "number", step: "0.01" },
     { name: "description", label: labels("description"), type: "textarea" },
     { name: "preparationTime", label: labels("preparationTime"), type: "number" },

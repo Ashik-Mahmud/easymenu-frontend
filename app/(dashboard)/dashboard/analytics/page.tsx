@@ -1,16 +1,16 @@
 "use client";
 
-import { useState } from "react";
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { useLocale, useTranslations } from "next-intl";
-import { Activity, ChartNoAxesCombined, ClipboardList, Table2, UtensilsCrossed } from "lucide-react";
-import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { api } from "@/lib/api";
 import { useAuthStore } from "@/stores/auth.store";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { Activity, ChartNoAxesCombined, ClipboardList, Table2, UtensilsCrossed } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
+import { useState } from "react";
+import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
 interface AnalyticsData {
   todaySales?: number;
@@ -20,7 +20,7 @@ interface AnalyticsData {
   activeOrders?: number;
   tablesOccupied?: number;
   tablesTotal?: number;
-  topSellingItems?: Array<{ id?: string; name: string; quantity: number; sales?: number }>;
+  topSellingItems?: Array<{ id?: string; name: string; quantitySold: number; sales?: number }>;
   revenueTrend?: Array<{ date: string; revenue: number }>;
 }
 
@@ -80,7 +80,7 @@ export default function AnalyticsPage() {
         <Card>
           <CardHeader><CardTitle>{labels("topSellingItems")}</CardTitle></CardHeader>
           <CardContent>
-            {data?.topSellingItems?.length ? <ul className="space-y-3">{data.topSellingItems.map((item, index) => <li key={item.id ?? item.name} className="flex items-center justify-between gap-3"><span className="flex min-w-0 items-center gap-3"><span className="grid size-8 shrink-0 place-items-center rounded-full bg-muted text-xs">{index + 1}</span><span className="truncate text-sm font-medium">{item.name}</span></span><span className="shrink-0 text-sm text-muted-foreground">{labels("itemsSold", { count: number.format(item.quantity) })}</span></li>)}</ul> : <EmptyState compact icon={UtensilsCrossed} title={empty("menuEmptyTitle")} description={empty("topItemsEmptyDescription")} />}
+            {data?.topSellingItems?.length ? <ul className="space-y-3">{data.topSellingItems.map((item, index) => <li key={item.id ?? item.name} className="flex items-center justify-between gap-3"><span className="flex min-w-0 items-center gap-3"><span className="grid size-8 shrink-0 place-items-center rounded-full bg-muted text-xs">{index + 1}</span><span className="truncate text-sm font-medium">{item.name}</span></span><span className="shrink-0 text-sm text-muted-foreground">{labels("itemsSold", { count: number.format(item?.quantitySold || 0) })}</span></li>)}</ul> : <EmptyState compact icon={UtensilsCrossed} title={empty("menuEmptyTitle")} description={empty("topItemsEmptyDescription")} />}
           </CardContent>
         </Card>
       </div>

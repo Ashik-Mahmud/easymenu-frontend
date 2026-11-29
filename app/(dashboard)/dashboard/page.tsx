@@ -1,23 +1,23 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
-import { useLocale, useTranslations } from "next-intl";
-import { Activity, Banknote, ChartNoAxesCombined, ClipboardList, Table2, UtensilsCrossed } from "lucide-react";
-import {
-  Area,
-  AreaChart,
-  CartesianGrid,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
 import { LoadingCards, LoadingPanel } from "@/components/dashboard/loading-cards";
-import { api } from "@/lib/api";
-import { useAuthStore } from "@/stores/auth.store";
+import { EmptyState } from "@/components/shared/empty-state";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { EmptyState } from "@/components/shared/empty-state";
+import { api } from "@/lib/api";
+import { useAuthStore } from "@/stores/auth.store";
+import { useQuery } from "@tanstack/react-query";
+import { Activity, Banknote, ChartNoAxesCombined, ClipboardList, Table2, UtensilsCrossed } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
+import {
+    Area,
+    AreaChart,
+    CartesianGrid,
+    ResponsiveContainer,
+    Tooltip,
+    XAxis,
+    YAxis,
+} from "recharts";
 
 interface OverviewData {
   todaySales?: number;
@@ -25,7 +25,7 @@ interface OverviewData {
   activeOrders?: number;
   tablesOccupied?: number;
   tablesTotal?: number;
-  topSellingItems?: Array<{ id?: string; name: string; quantity: number; sales?: number }>;
+  topSellingItems?: Array<{ id?: string; name: string; quantitySold: number; sales?: number }>;
   revenueTrend?: Array<{ date: string; revenue: number }>;
 }
 
@@ -133,7 +133,7 @@ export default function HotelOverviewPage() {
                       <span className="grid size-8 shrink-0 place-items-center rounded-full bg-muted text-xs">{index + 1}</span>
                       <span className="truncate text-sm font-medium">{item.name}</span>
                     </span>
-                    <span className="shrink-0 text-sm text-muted-foreground">{t("itemsSold", { count: number.format(item.quantity) })}</span>
+                    <span className="shrink-0 text-sm text-muted-foreground">{t("itemsSold", { count: number.format(item.quantitySold || 0) })}</span>
                   </li>
                 ))}
               </ul>
