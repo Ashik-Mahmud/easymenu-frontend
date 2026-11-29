@@ -14,6 +14,11 @@
     "imagePreview": "Image preview", "imageUploaded": "Image uploaded",
     "removeImage": "Remove image", "imageUploading": "Uploading image...",
     "chooseImage": "Choose an image", "imageRequirements": "JPEG, PNG, or WebP · up to 2 MB",
+    "uploadImage": "Upload image", "imageLink": "Image link", "pasteImageUrl": "https://example.com/food.jpg",
+    "apply": "Apply", "invalidImageUrl": "Enter a valid URL starting with http:// or https://.",
+    "imageLoadError": "Could not load image preview. Please check the link.",
+    "imageDeleteFailed": "Could not delete the uploaded image.",
+    "imageInputMode": "Choose how to add an image",
     "loading": "Loading..."
   },
   "pagination": {

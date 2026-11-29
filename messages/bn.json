@@ -14,6 +14,11 @@
     "imagePreview": "ছবির প্রিভিউ", "imageUploaded": "ছবি আপলোড হয়েছে",
     "removeImage": "ছবি সরান", "imageUploading": "ছবি আপলোড হচ্ছে...",
     "chooseImage": "ছবি বেছে নিন", "imageRequirements": "JPEG, PNG অথবা WebP · সর্বোচ্চ ২ MB",
+    "uploadImage": "ছবি আপলোড", "imageLink": "ছবির লিংক", "pasteImageUrl": "https://example.com/food.jpg",
+    "apply": "প্রয়োগ করুন", "invalidImageUrl": "http:// অথবা https:// দিয়ে শুরু হওয়া সঠিক URL লিখুন।",
+    "imageLoadError": "ছবির প্রিভিউ লোড করা যায়নি। লিংকটি যাচাই করুন।",
+    "imageDeleteFailed": "আপলোড করা ছবি মুছে ফেলা যায়নি।",
+    "imageInputMode": "ছবি যোগ করার পদ্ধতি বেছে নিন",
     "loading": "লোড হচ্ছে..."
   },
   "pagination": {
