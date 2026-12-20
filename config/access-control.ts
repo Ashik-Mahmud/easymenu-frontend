@@ -26,7 +26,7 @@ export interface NavItem {
 export const HOTEL_NAV_ITEMS: NavItem[] = [
   { id: "overview", labelKey: "nav.overview", href: "/dashboard", icon: "layout-dashboard", roles: ["OWNER", "MANAGER"], showInMobileBottomNav: true },
   {
-    id: "orders", labelKey: "nav.orders", icon: "shopping-cart", roles: ["OWNER", "MANAGER", "CHEF", "WAITER"], showInMobileBottomNav: true,
+    id: "orders", labelKey: "nav.orders", icon: "shopping-cart", roles: ["OWNER", "MANAGER", "CHEF", "WAITER"], showInMobileBottomNav: true,href: "/dashboard/orders",
     children: [
       { id: "live-orders", labelKey: "nav.liveOrders", href: "/dashboard/orders", icon: "bell", roles: ["OWNER", "MANAGER", "CHEF", "WAITER"] },
       { id: "pos", labelKey: "nav.manualPos", href: "/dashboard/pos", icon: "credit-card", roles: ["OWNER", "MANAGER", "CHEF", "WAITER"], requiredFeature: "pos" },
@@ -35,7 +35,7 @@ export const HOTEL_NAV_ITEMS: NavItem[] = [
   },
   { id: "tables", labelKey: "nav.tables", href: "/dashboard/tables", icon: "table", roles: ["OWNER", "MANAGER", "WAITER"], showInMobileBottomNav: true },
   {
-    id: "menu", labelKey: "nav.menu", icon: "utensils", roles: ["OWNER", "MANAGER", "CHEF"], showInMobileBottomNav: true,
+    id: "menu", labelKey: "nav.menu", icon: "utensils", roles: ["OWNER", "MANAGER", "CHEF"], showInMobileBottomNav: true, href: "/dashboard/menu/items",
     children: [
       { id: "menu-items", labelKey: "nav.menuItems", href: "/dashboard/menu/items", icon: "list", roles: ["OWNER", "MANAGER", "CHEF"] },
       { id: "categories", labelKey: "nav.categories", href: "/dashboard/menu/categories", icon: "tags", roles: ["OWNER", "MANAGER", "CHEF"] },
