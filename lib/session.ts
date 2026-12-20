@@ -31,10 +31,10 @@ export async function establishSession(responseBody: unknown): Promise<UserProfi
   const body = unwrap(responseBody);
   const tokens = isRecord(body.tokens) ? body.tokens : body;
   const accessToken = typeof tokens.accessToken === "string" ? tokens.accessToken : undefined;
-  const refreshToken = typeof tokens.refreshToken === "string" ? tokens.refreshToken : undefined;
+  const refreshToken = typeof tokens.refreshToken === "string" ? tokens.refreshToken : null;
 
-  if (!accessToken || !refreshToken) {
-    throw new Error("Authentication response did not include both tokens.");
+  if (!accessToken) {
+    throw new Error("Authentication response did not include an access token.");
   }
 
   const responseUser = body.user;

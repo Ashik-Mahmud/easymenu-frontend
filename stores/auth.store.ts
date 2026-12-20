@@ -13,12 +13,12 @@ interface AuthState {
   isHydrated: boolean;
   setAuth: (payload: {
     accessToken: string;
-    refreshToken: string;
+    refreshToken: string | null;
     user: UserProfile;
     hotel?: HotelProfile | null;
     subscription?: SubscriptionSummary | null;
   }) => void;
-  updateTokens: (accessToken: string, refreshToken?: string) => void;
+  updateTokens: (accessToken: string, refreshToken?: string | null) => void;
   setUserContext: (payload: {
     user?: UserProfile;
     hotel?: HotelProfile | null;
@@ -48,7 +48,7 @@ export const useAuthStore = create<AuthState>()(
       updateTokens: (accessToken, refreshToken) =>
         set((state) => ({
           accessToken,
-          refreshToken: refreshToken ?? state.refreshToken,
+          refreshToken: refreshToken === undefined ? state.refreshToken : refreshToken,
         })),
       setUserContext: ({ user, hotel, subscription }) =>
         set((state) => ({

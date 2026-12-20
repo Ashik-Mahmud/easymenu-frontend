@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
@@ -12,12 +13,13 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { api } from "@/lib/api";
+import { api, getApiErrorMessage } from "@/lib/api";
 import { establishSession } from "@/lib/session";
 
 export default function RegisterPage() {
   const t = useTranslations("auth");
   const router = useRouter();
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const schema = z.object({
     hotelName: z.string().min(1, t("hotelNameRequired")),
     slogan: z.string(),
@@ -45,7 +47,7 @@ export default function RegisterPage() {
       toast.success(t("trialActivated"));
       router.replace("/dashboard");
     },
-    onError: () => toast.error(t("registrationFailed")),
+    onError: (error) => setSubmitError(getApiErrorMessage(error, t("registrationFailed"))),
   });
   const fields: Array<[keyof RegisterValues, string, string]> = [
     ["hotelName", "hotelName", "text"], ["slogan", "slogan", "text"],
@@ -61,18 +63,35 @@ export default function RegisterPage() {
         <CardDescription>{t("registerDescription")}</CardDescription>
       </CardHeader>
       <CardContent>
-        <form className="space-y-4" onSubmit={form.handleSubmit((values) => registerHotel.mutate(values))}>
+        <form
+          className="space-y-4"
+          noValidate
+          onSubmit={(event) => {
+            setSubmitError(null);
+            void form.handleSubmit((values) => registerHotel.mutate(values))(event);
+          }}
+        >
           <div className="grid gap-4 sm:grid-cols-2">
             {fields.map(([name, labelKey, type]) => (
               <div className="space-y-2" key={name}>
                 <Label htmlFor={name}>{t(labelKey)}</Label>
-                <Input id={name} type={type} autoComplete={name === "password" ? "new-password" : undefined} {...form.register(name)} />
+                <Input
+                  id={name}
+                  type={type}
+                  autoComplete={name === "password" ? "new-password" : undefined}
+                  aria-invalid={Boolean(form.formState.errors[name])}
+                  aria-describedby={form.formState.errors[name] ? `${name}-error` : undefined}
+                  {...form.register(name)}
+                />
                 {form.formState.errors[name] && (
-                  <p className="text-sm text-destructive">{form.formState.errors[name]?.message}</p>
+                  <p id={`${name}-error`} className="text-sm text-destructive">
+                    {form.formState.errors[name]?.message}
+                  </p>
                 )}
               </div>
             ))}
           </div>
+          {submitError && <p role="alert" className="text-sm text-destructive">{submitError}</p>}
           <Button className="w-full" type="submit" disabled={registerHotel.isPending}>
             {registerHotel.isPending ? t("loading") : t("createHotel")}
           </Button>

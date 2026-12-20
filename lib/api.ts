@@ -14,6 +14,14 @@ export const api = axios.create({
   headers: { "Content-Type": "application/json" },
 });
 
+export function getApiErrorMessage(error: unknown, fallback: string): string {
+  if (axios.isAxiosError<{ message?: unknown }>(error)) {
+    const message = error.response?.data?.message;
+    if (typeof message === "string" && message.trim()) return message;
+  }
+  return fallback;
+}
+
 let isRefreshing = false;
 let queuedRequests: Array<{
   resolve: (token: string) => void;
@@ -34,8 +42,12 @@ api.interceptors.response.use(
   async (error: AxiosError<{ message?: string }>) => {
     const originalRequest = error.config as RetryConfig | undefined;
     const status = error.response?.status;
+    const requestPath = originalRequest?.url?.split(/[?#]/, 1)[0] ?? "";
+    const isAuthSubmission = ["/auth/login", "/auth/register-hotel"].some((path) =>
+      requestPath.endsWith(path),
+    );
 
-    if (status === 401 && originalRequest && !originalRequest._retry) {
+    if (status === 401 && originalRequest && !originalRequest._retry && !isAuthSubmission) {
       originalRequest._retry = true;
       const refreshToken = useAuthStore.getState().refreshToken;
 
