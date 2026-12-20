@@ -1,19 +1,19 @@
 "use client";
 
+import { useUpgradeModalStore } from "@/components/guards/upgrade-plan-modal";
+import { DashboardSidebar } from "@/components/layout/dashboard-sidebar";
+import { Button } from "@/components/ui/button";
+import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
+import { HOTEL_NAV_ITEMS, type NavItem } from "@/config/access-control";
+import { getNavItemAccess } from "@/lib/permissions";
+import { cn } from "@/lib/utils";
+import { useAuthStore } from "@/stores/auth.store";
 import * as Icons from "lucide-react";
+import { Lock, MoreHorizontal } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { useTranslations } from "next-intl";
-import { MoreHorizontal, Lock } from "lucide-react";
-import { HOTEL_NAV_ITEMS, type NavItem } from "@/config/access-control";
-import { getNavItemAccess } from "@/lib/permissions";
-import { useAuthStore } from "@/stores/auth.store";
-import { DashboardSidebar } from "@/components/layout/dashboard-sidebar";
-import { useUpgradeModalStore } from "@/components/guards/upgrade-plan-modal";
-import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
-import { cn } from "@/lib/utils";
 
 const icons: Record<string, Icons.LucideIcon> = {
   "layout-dashboard": Icons.LayoutDashboard,
@@ -48,7 +48,7 @@ export function MobileBottomNav() {
             return (
               <Link
                 key={item.id}
-                href={item.href}
+                href={item.href ? item.href : item?.children?.[0]?.href ?? "#"}
                 className={cn(
                   "flex min-h-14 flex-col items-center justify-center gap-1 text-[10px] text-muted-foreground",
                   activeFor(pathname, item) && "text-primary",
