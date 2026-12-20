@@ -188,11 +188,11 @@ export default function OrdersPage() {
                   {order?.items?.map((item, index) => (
                     <div key={item.id ?? `${item.menuItem?.name ?? item.name}-${index}`} className="flex justify-between gap-3 text-sm">
                       <span className="min-w-0 truncate">{item.quantity}× {item.menuItem?.name ?? item.name}</span>
-                      <span className="shrink-0 text-muted-foreground">{money.format((item.unitPrice ?? item.price ?? 0) * item.quantity)}</span>
+                      <span className="shrink-0 text-muted-foreground font-mono">{money.format((item.unitPrice ?? item.price ?? 0) * item.quantity)}</span>
                     </div>
                   ))}
                 </div>
-                <div className="flex justify-between border-t pt-3 font-semibold"><span>{t("grandTotal")}</span><span>{money.format(order?.grandTotal)}</span></div>
+                <div className="flex justify-between border-t pt-3 font-semibold"><span>{t("grandTotal")}</span><span className="font-mono">{money.format(order?.grandTotal)}</span></div>
               </CardContent>
               <CardFooter className={`flex flex-wrap gap-2 ${status === "CANCELLED" || status === "COMPLETED" ? "opacity-0" : ""}`}>
                 {nextStatus[order.status] && (

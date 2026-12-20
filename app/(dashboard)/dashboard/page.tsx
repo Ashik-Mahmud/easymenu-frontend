@@ -21,10 +21,9 @@ import {
 
 interface OverviewData {
   todaySales?: number;
-  todayOrders?: number;
-  activeOrders?: number;
-  tablesOccupied?: number;
-  tablesTotal?: number;
+  todayOrdersCount?: number;
+  activeOrdersCount?: number;
+  tablesSummary?: { occupied: number; total: number; available: number };
   topSellingItems?: Array<{ id?: string; name: string; quantitySold: number; sales?: number }>;
   revenueTrend?: Array<{ date: string; revenue: number }>;
 }
@@ -49,9 +48,9 @@ export default function HotelOverviewPage() {
   const data = query.data;
   const cards = [
     { title: t("todaySales"), value: money.format(data?.todaySales ?? 0), icon: Banknote },
-    { title: t("todayOrders"), value: number.format(data?.todayOrders ?? 0), icon: ClipboardList },
-    { title: t("activeOrders"), value: number.format(data?.activeOrders ?? 0), icon: Activity },
-    { title: t("tablesOccupied"), value: `${number.format(data?.tablesOccupied ?? 0)} / ${number.format(data?.tablesTotal ?? 0)}`, icon: Table2 },
+    { title: t("todayOrders"), value: number.format(data?.todayOrdersCount ?? 0), icon: ClipboardList },
+    { title: t("activeOrders"), value: number.format(data?.activeOrdersCount ?? 0), icon: Activity },
+    { title: t("tablesOccupied"), value: `${number.format(data?.tablesSummary?.occupied ?? 0)} / ${number.format(data?.tablesSummary?.total ?? 0)}`, icon: Table2 },
   ];
 
   if (query.isPending) {
@@ -85,7 +84,7 @@ export default function HotelOverviewPage() {
               <CardTitle className="text-sm font-medium">{title}</CardTitle>
               <Icon className="size-4 text-muted-foreground" />
             </CardHeader>
-            <CardContent><p className="text-2xl font-semibold">{value}</p></CardContent>
+            <CardContent><p className="text-2xl font-semibold font-mono">{value}</p></CardContent>
           </Card>
         ))}
       </div>
@@ -107,7 +106,7 @@ export default function HotelOverviewPage() {
                     <XAxis dataKey="date" tickLine={false} axisLine={false} />
                     <YAxis tickLine={false} axisLine={false} />
                     <Tooltip formatter={(value) => money.format(Number(value))} />
-                    <Area type="monotone" dataKey="revenue" stroke="var(--primary)" fill="url(#revenueFill)" />
+                    <Area type="monotone" dataKey="sales" stroke="var(--primary)" fill="url(#revenueFill)" />
                   </AreaChart>
                 </ResponsiveContainer>
               </div>

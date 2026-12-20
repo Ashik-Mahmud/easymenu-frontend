@@ -127,6 +127,12 @@
     "analyticsIncluded": "অ্যানালিটিক্স অন্তর্ভুক্ত", "analyticsNotIncluded": "অ্যানালিটিক্স নেই",
     "contactToUpgrade": "আপগ্রেডের জন্য যোগাযোগ করুন", "noPlans": "এখন কোনো প্ল্যান নেই।",
     "noPlansDescription": "উপলব্ধ সাবস্ক্রিপশন প্ল্যান এখানে দেখা যাবে।",
+    "supportTitle": "সাবস্ক্রিপশন বাড়াতে বা সাহায্যের জন্য যোগাযোগ করুন",
+    "supportDescription": "প্ল্যান রিনিউ, আপগ্রেড অথবা যেকোনো সহায়তার জন্য সরাসরি হোয়াটসঅ্যাপ বা ইমেইলে মেসেজ দিন।",
+    "whatsappLabel": "হোয়াটসঅ্যাপ", "whatsappAction": "চ্যাট করুন",
+    "emailLabel": "ইমেইল", "emailAction": "ইমেইল পাঠান",
+    "copyToast": "কপি করা হয়েছে", "copyError": "কপি করা যায়নি। আবার চেষ্টা করুন।",
+    "copyWhatsApp": "হোয়াটসঅ্যাপ নম্বর কপি করুন", "copyEmail": "ইমেইল ঠিকানা কপি করুন",
     "loadErrorTitle": "সাবস্ক্রিপশন লোড করা যায়নি", "loadErrorDescription": "পেজটি রিফ্রেশ করুন অথবা পরে আবার চেষ্টা করুন।"
   },
   "admin": {
@@ -271,7 +277,32 @@
     },
     "profitLoss": {
       "title": "লাভ ও লোকসান", "description": "আয়, ব্যয় ও ব্যবসার ফলাফল পর্যালোচনা করুন।",
-      "placeholder": "রেস্টুরেন্টের আর্থিক অবস্থার স্পষ্ট সারাংশ শীঘ্রই এখানে পাবেন।"
+      "placeholder": "রেস্টুরেন্টের আর্থিক অবস্থার স্পষ্ট সারাংশ শীঘ্রই এখানে পাবেন।",
+      "summary": {
+        "rangeLabel": "তারিখের সীমা", "startDate": "শুরুর তারিখ", "endDate": "শেষের তারিখ", "dateSpan": "{start} – {end}",
+        "salesCaption": "{count}টি অর্ডার · গড় {amount}", "entriesCaption": "{count}টি এন্ট্রি",
+        "paymentsCaption": "{count}টি পেমেন্ট", "netProfitCaption": "খরচ ও বেতন বাদে",
+        "profitMarginValue": "{value}% লাভের হার", "sales": "বিক্রি", "totalOutflow": "মোট বহিঃপ্রবাহ",
+        
+        "cashflowTitle": "নগদ প্রবাহের তুলনা", "statementTitle": "আয়-ব্যয়ের বিবরণী",
+        "revenue": "আয়", "grossSales": "মোট বিক্রি", "discounts": "বাদ: ছাড়",
+        "vatCollected": "বাদ: সংগৃহীত ভ্যাট", "netSalesExclVat": "নিট বিক্রি (ভ্যাট বাদে)",
+        "outflows": "ব্যয়", "operatingExpenses": "পরিচালন ব্যয়",
+        "staffSalariesPaid": "কর্মীদের পরিশোধিত বেতন", "bottomLine": "চূড়ান্ত ফলাফল",
+        "unpaidPending": "বাকি / অনাদায়ী: {amount} ({count}টি অর্ডার)",
+        "paymentMethodsTitle": "পেমেন্ট পদ্ধতি", "noPaymentMethods": "এই সময়ে কোনো পেমেন্ট নেই।",
+        "ordersCount": "{count}টি অর্ডার", "paidSalesShare": "পরিশোধিত বিক্রির {value}%",
+        "paymentMethodNames": {
+          "CASH": "নগদ", "BKASH": "বিকাশ", "NAGAD": "নগদ", "CARD": "কার্ড"
+        },
+        "expenseCategoriesTitle": "খরচের বিভাগ",
+        "noExpenseCategories": "এই সময়ে কোনো খরচ নেই।",
+        "expenseShare": "মোট খরচের {value}%",
+        "salaryBreakdownTitle": "বেতনের বিবরণ", "baseSalaries": "মূল বেতন",
+        "bonuses": "বোনাস", "deductions": "কর্তন", "totalPaid": "মোট পরিশোধ",
+        "loadErrorDescription": "আর্থিক সারাংশ লোড করা যায়নি। আবার চেষ্টা করুন।",
+        "loadingSummary": "লাভ-লোকসানের সারাংশ লোড হচ্ছে"
+      }
     },
     "staff": {
       "title": "কর্মী ব্যবস্থাপনা", "description": "রেস্টুরেন্টের কর্মী ও দায়িত্ব গুছিয়ে রাখুন।",
@@ -354,7 +385,7 @@
     "expenseCategory": { "Groceries": "বাজার", "Utility": "ইউটিলিটি", "Rent": "ভাড়া", "Other": "অন্যান্য" },
     "noExpenses": "এখনো কোনো খরচ নথিভুক্ত হয়নি", "noExpensesDescription": "নতুন খরচ এখানে দেখা যাবে।",
     "totalSales": "মোট বিক্রি", "totalExpenses": "মোট খরচ",
-    "totalSalariesPaid": "পরিশোধিত বেতন", "netProfit": "নিট লাভ",
+    "totalSalariesPaid": "পরিশোধিত বেতন", "netProfit": "নিট লাভ", "netLoss": "নিট লোকসান", "profitMargin": "লাভের হার", "profitLossSummary": "লাভ-লোকসানের সারাংশ",
     "profitLossChart": "বিক্রি ও খরচ", "range": { "today": "আজ", "week": "গত ৭ দিন", "month": "এই মাস", "custom": "নিজস্ব সময়" },
     "analyticsRange": "অ্যানালিটিক্সের সময়", "days": { "7": "৭ দিন", "30": "৩০ দিন", "90": "৯০ দিন" },
     "orders": "অর্ডার", "activeOrders": "চলমান অর্ডার", "tablesOccupied": "ব্যবহৃত টেবিল",

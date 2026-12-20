@@ -137,7 +137,7 @@ export default function ExpensesPage() {
                 <Badge variant="outline">{labels(`expenseCategory.${expense.category}`)}</Badge>
               </CardHeader>
               <CardContent className="space-y-3">
-                <p className="text-lg font-semibold">{money.format(expense.amount)}</p>
+                <p className="text-lg font-semibold font-mono">{money.format(expense.amount)}</p>
                 {expense.note && <p className="line-clamp-2 text-sm text-muted-foreground">{expense.note}</p>}
                 {canManage && <div className="flex gap-2 border-t pt-3">
                   <Button type="button" size="sm" variant="outline" onClick={() => { setEditing(expense); setDialogOpen(true); }}><Pencil />{shared("edit")}</Button>

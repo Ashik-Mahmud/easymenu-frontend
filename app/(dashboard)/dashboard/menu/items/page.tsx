@@ -120,8 +120,8 @@ export default function MenuItemsPage() {
   });
 
   const items = query.data?.items ?? [];
-  const categories = categoriesQuery.data ?? [];
-  const hasFilters = Boolean(search.trim()) || categoryId !== "ALL" || availability !== "ALL";
+  const categories = categoriesQuery?.data ?? [];
+  const hasFilters = Boolean(search?.trim()) || categoryId !== "ALL" || availability !== "ALL";
   const money = new Intl.NumberFormat(locale === "bn" ? "bn-BD" : "en-BD", { style: "currency", currency: "BDT", maximumFractionDigits: 2 });
   const fields: FormField<MenuItemValues>[] = [
     { name: "name", label: labels("name") },
@@ -157,7 +157,7 @@ export default function MenuItemsPage() {
         </div>
         <select aria-label={labels("category")} className="h-9 rounded-lg border border-input bg-background px-2.5 text-sm" value={categoryId} onChange={(event) => { setCategoryId(event.target.value); setPage(1); }}>
           <option value="ALL">{labels("allCategories")}</option>
-          {categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}
+          {categories?.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}
         </select>
         <select aria-label={labels("availability")} className="h-9 rounded-lg border border-input bg-background px-2.5 text-sm" value={availability} onChange={(event) => { setAvailability(event.target.value as "ALL" | "true" | "false"); setPage(1); }}>
           <option value="ALL">{labels("allAvailability")}</option>
@@ -165,11 +165,11 @@ export default function MenuItemsPage() {
           <option value="false">{labels("unavailable")}</option>
         </select>
       </div>
-      {(query.isError || categoriesQuery.isError) ? (
+      {(query.isError || categoriesQuery?.isError) ? (
         <p role="alert" className="rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">{labels("loadFailed")}</p>
       ) : (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {items.map((item) => (
+          {items?.map((item) => (
             <Card key={item.id} className="min-w-0">
               <CardHeader className="flex flex-row items-start gap-3">
                 {item.imageUrl ? (
@@ -179,8 +179,8 @@ export default function MenuItemsPage() {
                 <div className="min-w-0 flex-1">
                   <CardTitle className="truncate">{item.name}</CardTitle>
                   <div className="mt-1 flex flex-wrap gap-1">
-                    <Badge variant="outline">{item.category?.name ?? categories.find((category) => category.id === item.categoryId)?.name ?? labels("uncategorized")}</Badge>
-                    <Badge variant={item.isAvailable ? "default" : "secondary"}>{item.isAvailable ? labels("available") : labels("unavailable")}</Badge>
+                    <Badge variant="outline">{item.category?.name ?? categories?.find((category) => category.id === item.categoryId)?.name ?? labels("uncategorized")}</Badge>
+                    <Badge variant={item?.isAvailable ? "default" : "secondary"}>{item?.isAvailable ? labels("available") : labels("unavailable")}</Badge>
                   </div>
                 </div>
               </CardHeader>
@@ -197,7 +197,7 @@ export default function MenuItemsPage() {
               </CardContent>
             </Card>
           ))}
-          {!items.length && (
+          {!items?.length && (
             <EmptyState
               className="sm:col-span-2 xl:col-span-3"
               icon={hasFilters ? SearchX : UtensilsCrossed}

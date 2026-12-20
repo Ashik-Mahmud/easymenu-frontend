@@ -9,6 +9,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { EmptyState } from "@/components/shared/empty-state";
 import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
+import { SupportContactCard } from "@/components/subscription/support-contact-card";
 import { api } from "@/lib/api";
 import { useDebounce } from "@/hooks/use-debounce";
 import { useAuthStore } from "@/stores/auth.store";
@@ -195,6 +196,7 @@ export default function SubscriptionPage() {
           />
         )}
       </section>
+      <SupportContactCard />
     </div>
   );
 }
