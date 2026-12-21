@@ -14,6 +14,7 @@ interface MenuItemCardProps {
   currency: string;
   locale: string;
   canOrder: boolean;
+  onViewDetails: () => void;
   onAdd: () => void;
   onDecrement: () => void;
   onIncrement: () => void;
@@ -25,6 +26,7 @@ export function MenuItemCard({
   currency,
   locale,
   canOrder,
+  onViewDetails,
   onAdd,
   onDecrement,
   onIncrement,
@@ -34,22 +36,29 @@ export function MenuItemCard({
   return (
     <article className="flex gap-3 rounded-xl border bg-card p-3 shadow-sm">
       <div className="min-w-0 flex-1">
-        <div className="flex items-start justify-between gap-2">
-          <h3 className="line-clamp-2 font-semibold leading-snug">{item.name}</h3>
-          {item.preparationTime !== null && item.preparationTime > 0 && (
-            <Badge variant="secondary" className="shrink-0 text-[10px]">
-              {t("prepMinutes", { minutes: item.preparationTime })}
-            </Badge>
+        <button
+          type="button"
+          className="w-full cursor-pointer text-start"
+          aria-label={t("viewItemDetails", { name: item.name })}
+          onClick={onViewDetails}
+        >
+          <div className="flex items-start justify-between gap-2">
+            <h3 className="line-clamp-2 font-semibold leading-snug">{item.name}</h3>
+            {item.preparationTime !== null && item.preparationTime > 0 && (
+              <Badge variant="secondary" className="shrink-0 text-[10px]">
+                {t("prepMinutes", { minutes: item.preparationTime })}
+              </Badge>
+            )}
+          </div>
+          {item.description && (
+            <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-muted-foreground">
+              {item.description}
+            </p>
           )}
-        </div>
-        {item.description && (
-          <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-muted-foreground">
-            {item.description}
-          </p>
-        )}
-        {!item.isAvailable && (
-          <p className="mt-1 text-xs font-medium text-muted-foreground">{t("unavailableItem")}</p>
-        )}
+          {!item.isAvailable && (
+            <p className="mt-1 text-xs font-medium text-muted-foreground">{t("unavailableItem")}</p>
+          )}
+        </button>
         <div className="mt-3 flex items-center justify-between gap-2">
           <span className="font-bold tabular-nums">{formatMenuPrice(item.price, currency, locale)}</span>
           {quantity > 0 ? (
@@ -89,7 +98,12 @@ export function MenuItemCard({
           )}
         </div>
       </div>
-      <div className="relative size-21 shrink-0 overflow-hidden rounded-xl bg-muted">
+      <button
+        type="button"
+        className="relative size-21 shrink-0 cursor-pointer overflow-hidden rounded-xl bg-muted"
+        aria-label={t("viewItemDetails", { name: item.name })}
+        onClick={onViewDetails}
+      >
         {item.imageUrl && failedImageUrl !== item.imageUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
@@ -100,11 +114,11 @@ export function MenuItemCard({
             onError={() => setFailedImageUrl(item.imageUrl)}
           />
         ) : (
-          <div className="grid size-full place-items-center text-muted-foreground">
+          <span className="grid size-full place-items-center text-muted-foreground">
             <Utensils className="size-6" aria-hidden="true" />
-          </div>
+          </span>
         )}
-      </div>
+      </button>
     </article>
   );
 }

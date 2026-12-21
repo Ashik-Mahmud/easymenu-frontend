@@ -2,6 +2,7 @@
 
 import { LoadingCards } from "@/components/dashboard/loading-cards";
 import { EmptyState } from "@/components/shared/empty-state";
+import { MenuItemDetailModal } from "@/components/shared/menu-item-detail-modal";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -14,7 +15,7 @@ import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/auth.store";
 import { normalizePaginatedResponse } from "@/types/pagination.types";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Clock, Minus, Plus, Search, SearchX, ShoppingCart, UtensilsCrossed } from "lucide-react";
+import { Clock, Eye, Minus, Plus, Search, SearchX, ShoppingCart, UtensilsCrossed } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useState } from "react";
@@ -36,6 +37,7 @@ interface TableItem { id: string; name: string; isOpenForOrdering?: boolean; isO
 
 export default function PosPage() {
   const t = useTranslations("liveOps");
+  const shared = useTranslations("shared");
   const empty = useTranslations("emptyState");
   const locale = useLocale();
   const queryClient = useQueryClient();
@@ -52,6 +54,8 @@ export default function PosPage() {
   const [customerPhone, setCustomerPhone] = useState("");
   const [customerNote, setCustomerNote] = useState("");
   const [summaryOpen, setSummaryOpen] = useState(false);
+  const [detailOpen, setDetailOpen] = useState(false);
+  const [selectedItem, setSelectedItem] = useState<MenuItem | null>(null);
   const debouncedSearch = useDebounce(search);
 
   const menuQuery = useQuery({
@@ -245,6 +249,20 @@ export default function PosPage() {
                         <h3 className="truncate text-sm font-semibold tracking-tight text-foreground">
                           {item.name}
                         </h3>
+                        <Button
+                          type="button"
+                          size="icon-sm"
+                          variant="ghost"
+                          className="h-7 w-7 shrink-0 text-muted-foreground"
+                          aria-label={`${shared("viewDetails")}: ${item.name}`}
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            setSelectedItem(item);
+                            setDetailOpen(true);
+                          }}
+                        >
+                          <Eye className="h-3.5 w-3.5" />
+                        </Button>
                       </div>
 
                       {(item.category?.name || item.preparationTime) && (
@@ -351,6 +369,18 @@ export default function PosPage() {
           </SheetContent>
         </Sheet>
       </div>
+      {selectedItem && (
+        <MenuItemDetailModal
+          item={selectedItem}
+          open={detailOpen}
+          onOpenChange={setDetailOpen}
+          currency="BDT"
+          mode="pos"
+          quantityInCart={cart[selectedItem.id] ?? 0}
+          onAddToCart={() => setQuantity(selectedItem, 1)}
+          onUpdateQuantity={(quantity) => setQuantity(selectedItem, Math.min(quantity, 20))}
+        />
+      )}
     </div>
   );
 }

@@ -7,6 +7,7 @@ import { MenuItemCard } from "@/components/public-menu/menu-item-card";
 import { OrderTrackerSheet } from "@/components/public-menu/order-tracker-sheet";
 import { ServiceRequestSheet } from "@/components/public-menu/service-request-sheet";
 import { EmptyState } from "@/components/shared/empty-state";
+import { MenuItemDetailModal } from "@/components/shared/menu-item-detail-modal";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -20,7 +21,7 @@ import {
     subscribeToActiveOrderChanges,
 } from "@/lib/public-menu";
 import { useCartStore, type CartItem } from "@/stores/cart.store";
-import type { PublicMenuResponse, PublicOrder } from "@/types/public-menu.types";
+import type { PublicMenuItem, PublicMenuResponse, PublicOrder } from "@/types/public-menu.types";
 import { useQuery } from "@tanstack/react-query";
 import { Bell, Search, SearchX, ShoppingBag, UtensilsCrossed } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
@@ -30,6 +31,7 @@ import { toast } from "sonner";
 const EMPTY_CART: CartItem[] = [];
 const EMPTY_ORDER_IDS: string[] = [];
 const EMPTY_ORDER_SNAPSHOT = () => "[]";
+type PublicMenuItemWithCategory = PublicMenuItem & { category?: { name: string } };
 
 function isStringArray(value: unknown): value is string[] {
   return Array.isArray(value) && value.every((item) => typeof item === "string");
@@ -47,6 +49,8 @@ export function PublicMenuApp({ qrToken }: { qrToken: string }) {
   const [cartOpen, setCartOpen] = useState(false);
   const [serviceOpen, setServiceOpen] = useState(false);
   const [trackerOpen, setTrackerOpen] = useState(false);
+  const [detailOpen, setDetailOpen] = useState(false);
+  const [selectedItem, setSelectedItem] = useState<PublicMenuItemWithCategory | null>(null);
   const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
   const subscribeToOrders = useCallback(
     (onChange: () => void) => subscribeToActiveOrderChanges(onChange),
@@ -314,6 +318,10 @@ export function PublicMenuApp({ qrToken }: { qrToken: string }) {
                     currency={menu.hotel.currency}
                     locale={locale}
                     canOrder={menu.canOrder}
+                    onViewDetails={() => {
+                      setSelectedItem({ ...item, category: { name: category.name } });
+                      setDetailOpen(true);
+                    }}
                     onAdd={() => addToCart(item)}
                     onDecrement={() => updateCartQuantity(item.id, quantity - 1)}
                     onIncrement={() => updateCartQuantity(item.id, quantity + 1)}
@@ -401,6 +409,19 @@ export function PublicMenuApp({ qrToken }: { qrToken: string }) {
         onSelectOrder={setSelectedOrderId}
         onOrderFinished={finishOrder}
       />
+      {selectedItem && (
+        <MenuItemDetailModal
+          item={selectedItem}
+          open={detailOpen}
+          onOpenChange={setDetailOpen}
+          currency={menu.hotel.currency}
+          mode="public"
+          canOrder={menu.canOrder}
+          quantityInCart={checkoutItems.find((cartItem) => cartItem.id === selectedItem.id)?.quantity ?? 0}
+          onAddToCart={() => addToCart(selectedItem)}
+          onUpdateQuantity={(quantity) => updateCartQuantity(selectedItem.id, quantity)}
+        />
+      )}
     </main>
   );
 }

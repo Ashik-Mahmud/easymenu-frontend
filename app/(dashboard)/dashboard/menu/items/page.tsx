@@ -2,6 +2,8 @@
 
 import { EmptyState } from "@/components/shared/empty-state";
 import { FormDialog, type FormField } from "@/components/shared/form-dialog";
+import { ImageLightbox } from "@/components/shared/image-lightbox";
+import { MenuItemDetailModal } from "@/components/shared/menu-item-detail-modal";
 import { PaginationControls } from "@/components/shared/pagination-controls";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -12,7 +14,7 @@ import { api } from "@/lib/api";
 import { useAuthStore } from "@/stores/auth.store";
 import { normalizePaginatedResponse } from "@/types/pagination.types";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ImagePlus, Pencil, Plus, Search, SearchX, Trash2, UtensilsCrossed } from "lucide-react";
+import { Eye, ImagePlus, Pencil, Plus, Search, SearchX, Trash2, UtensilsCrossed } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -57,6 +59,9 @@ export default function MenuItemsPage() {
   const [limit, setLimit] = useState(10);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<MenuItem | null>(null);
+  const [detailOpen, setDetailOpen] = useState(false);
+  const [selectedItem, setSelectedItem] = useState<MenuItem | null>(null);
+  const [preview, setPreview] = useState<{ imageUrl: string; alt: string } | null>(null);
   const debouncedSearch = useDebounce(search);
 
   const categoriesQuery = useQuery({
@@ -173,11 +178,28 @@ export default function MenuItemsPage() {
             <Card key={item.id} className="min-w-0">
               <CardHeader className="flex flex-row items-start gap-3">
                 {item.imageUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={item.imageUrl} alt="" className="size-14 shrink-0 rounded-lg border object-cover" />
+                  <button
+                    type="button"
+                    className="size-14 shrink-0 cursor-pointer overflow-hidden rounded-lg border"
+                    aria-label={`${shared("imagePreview")}: ${item.name}`}
+                    onClick={() => {
+                      if (item.imageUrl) setPreview({ imageUrl: item.imageUrl, alt: item.name });
+                    }}
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={item.imageUrl} alt="" className="size-full object-cover" />
+                  </button>
                 ) : <div className="grid size-14 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary"><ImagePlus className="size-5" /></div>}
                 <div className="min-w-0 flex-1">
-                  <CardTitle className="truncate">{item.name}</CardTitle>
+                  <CardTitle className="truncate">
+                    <button
+                      type="button"
+                      className="max-w-full cursor-pointer truncate text-left hover:text-primary"
+                      onClick={() => { setSelectedItem(item); setDetailOpen(true); }}
+                    >
+                      {item.name}
+                    </button>
+                  </CardTitle>
                   <div className="mt-1 flex flex-wrap gap-1">
                     <Badge variant="outline">{item.category?.name ?? categories?.find((category) => category.id === item.categoryId)?.name ?? labels("uncategorized")}</Badge>
                     <Badge variant={item?.isAvailable ? "default" : "secondary"}>{item?.isAvailable ? labels("available") : labels("unavailable")}</Badge>
@@ -188,6 +210,15 @@ export default function MenuItemsPage() {
                 <div className="flex items-center justify-between text-sm"><span className="font-semibold">{money.format(item.price)}</span><span className="text-muted-foreground">{labels("prepMinutes", { count: item.preparationTime ?? 0 })}</span></div>
                 {item.description && <p className="line-clamp-2 text-xs text-muted-foreground">{item.description}</p>}
                 <div className="flex flex-wrap gap-2 pt-2">
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    aria-label={`${shared("viewDetails")}: ${item.name}`}
+                    onClick={() => { setSelectedItem(item); setDetailOpen(true); }}
+                  >
+                    <Eye />{shared("viewDetails")}
+                  </Button>
                   {canToggle && <Button type="button" size="sm" variant="outline" disabled={availabilityMutation.isPending} onClick={() => availabilityMutation.mutate(item)}>{item.isAvailable ? labels("markUnavailable") : labels("markAvailable")}</Button>}
                   {canManage && <>
                     <Button type="button" size="sm" variant="outline" onClick={() => { setEditing(item); setDialogOpen(true); }}><Pencil />{shared("edit")}</Button>
@@ -237,6 +268,32 @@ export default function MenuItemsPage() {
           fields={fields}
           onSubmit={(values) => save.mutateAsync({ item: editing, values }).then(() => undefined)}
           onError={() => toast.error(labels("saveFailed"))}
+        />
+      )}
+      {selectedItem && (
+        <MenuItemDetailModal
+          item={{
+            ...selectedItem,
+            category: selectedItem.category ?? categories.find((category) => category.id === selectedItem.categoryId) ?? null,
+          }}
+          open={detailOpen}
+          onOpenChange={setDetailOpen}
+          currency="BDT"
+          mode="dashboard"
+          onEdit={canManage ? () => {
+            setDetailOpen(false);
+            setEditing(selectedItem);
+            setDialogOpen(true);
+          } : undefined}
+          onToggleAvailability={canToggle ? () => availabilityMutation.mutate(selectedItem) : undefined}
+        />
+      )}
+      {preview && (
+        <ImageLightbox
+          imageUrl={preview.imageUrl}
+          alt={preview.alt}
+          open={Boolean(preview)}
+          onOpenChange={(open) => { if (!open) setPreview(null); }}
         />
       )}
     </div>
