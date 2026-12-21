@@ -36,6 +36,7 @@ const iconMap: Record<string, Icons.LucideIcon> = {
   history: Icons.History,
   "badge-dollar-sign": Icons.BadgeDollarSign,
   settings: Icons.Settings,
+  star: Icons.Star,
 };
 
 function NavIcon({ name }: { name: string }) {

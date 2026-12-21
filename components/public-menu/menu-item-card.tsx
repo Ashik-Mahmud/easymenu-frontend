@@ -2,6 +2,7 @@
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { StarRating } from "@/components/shared/star-rating";
 import { formatMenuPrice } from "@/lib/public-menu";
 import type { PublicMenuItem } from "@/types/public-menu.types";
 import { Minus, Plus, Utensils } from "lucide-react";
@@ -32,6 +33,7 @@ export function MenuItemCard({
   onIncrement,
 }: MenuItemCardProps) {
   const t = useTranslations("publicMenu");
+  const reviews = useTranslations("reviews");
   const [failedImageUrl, setFailedImageUrl] = useState<string | null>(null);
   return (
     <article className="flex gap-3 rounded-xl border bg-card p-3 shadow-sm">
@@ -60,7 +62,19 @@ export function MenuItemCard({
           )}
         </button>
         <div className="mt-3 flex items-center justify-between gap-2">
-          <span className="font-bold tabular-nums">{formatMenuPrice(item.price, currency, locale)}</span>
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
+            <span className="font-bold tabular-nums">{formatMenuPrice(item.price, currency, locale)}</span>
+            {(item.reviewCount ?? 0) > 0 && (
+              <StarRating
+                size="xs"
+                average={item.averageRating ?? 0}
+                count={item.reviewCount}
+                label={reviews("ratingAria", {
+                  rating: (item.averageRating ?? 0).toFixed(1),
+                })}
+              />
+            )}
+          </div>
           {quantity > 0 ? (
             <div className="flex items-center gap-1 rounded-full border bg-background p-0.5">
               <Button

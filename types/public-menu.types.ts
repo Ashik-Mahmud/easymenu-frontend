@@ -31,6 +31,8 @@ export interface PublicMenuItem {
   imageUrl: string | null;
   preparationTime: number | null;
   isAvailable: boolean;
+  averageRating?: number;
+  reviewCount?: number;
 }
 
 export type PublicOrderStatus =
@@ -43,6 +45,7 @@ export type PublicOrderStatus =
 
 export interface PublicOrderItem {
   id: string;
+  menuItemId?: string;
   name: string;
   price: number;
   quantity: number;
@@ -58,6 +61,8 @@ export interface PublicOrder {
   discount: number;
   grandTotal: number;
   customerNote: string | null;
+  hasOverallReview?: boolean;
+  reviewedMenuItemIds?: string[];
   items: PublicOrderItem[];
   createdAt: string;
 }

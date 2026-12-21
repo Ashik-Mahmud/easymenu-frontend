@@ -1,6 +1,7 @@
 "use client";
 
 import { ImageLightbox } from "@/components/shared/image-lightbox";
+import { ItemReviewsSection } from "@/components/public-menu/item-reviews-section";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -27,6 +28,8 @@ export interface MenuItemDetail {
   imageUrl?: string | null;
   preparationTime?: number | null;
   isAvailable?: boolean;
+  averageRating?: number;
+  reviewCount?: number;
   category?: { name: string } | null;
 }
 
@@ -37,6 +40,7 @@ type MenuItemDetailModalProps = {
   currency?: string;
   mode: "public" | "dashboard" | "pos";
   canOrder?: boolean;
+  qrToken?: string;
   quantityInCart?: number;
   onAddToCart?: () => void;
   onUpdateQuantity?: (quantity: number) => void;
@@ -51,6 +55,7 @@ export function MenuItemDetailModal({
   currency = "৳",
   mode,
   canOrder = false,
+  qrToken,
   quantityInCart = 0,
   onAddToCart,
   onUpdateQuantity,
@@ -161,6 +166,14 @@ export function MenuItemDetailModal({
                   {item.description}
                 </p>
               </section>
+            )}
+
+            {mode === "public" && qrToken && (
+              <ItemReviewsSection
+                qrToken={qrToken}
+                item={item}
+                open={open}
+              />
             )}
 
             {mode === "public" && (
