@@ -3,6 +3,7 @@
 import { LanguageToggle } from "@/components/layout/language-toggle";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { CartCheckoutSheet } from "@/components/public-menu/cart-checkout-sheet";
+import { FeedbackSheet } from "@/components/public-menu/feedback-sheet";
 import { MenuItemCard } from "@/components/public-menu/menu-item-card";
 import { OrderTrackerSheet } from "@/components/public-menu/order-tracker-sheet";
 import { ServiceRequestSheet } from "@/components/public-menu/service-request-sheet";
@@ -23,7 +24,14 @@ import {
 import { useCartStore, type CartItem } from "@/stores/cart.store";
 import type { PublicMenuItem, PublicMenuResponse, PublicOrder } from "@/types/public-menu.types";
 import { useQuery } from "@tanstack/react-query";
-import { Bell, Search, SearchX, ShoppingBag, UtensilsCrossed } from "lucide-react";
+import {
+  Bell,
+  MessageSquareHeart,
+  Search,
+  SearchX,
+  ShoppingBag,
+  UtensilsCrossed,
+} from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { toast } from "sonner";
@@ -40,6 +48,7 @@ function isStringArray(value: unknown): value is string[] {
 export function PublicMenuApp({ qrToken }: { qrToken: string }) {
   const t = useTranslations("publicMenu");
   const empty = useTranslations("emptyState");
+  const reviews = useTranslations("reviews");
   const locale = useLocale();
   const cartItems = useCartStore((state) => state.carts[qrToken] ?? EMPTY_CART);
   const setCart = useCartStore((state) => state.setCart);
@@ -48,6 +57,7 @@ export function PublicMenuApp({ qrToken }: { qrToken: string }) {
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [cartOpen, setCartOpen] = useState(false);
   const [serviceOpen, setServiceOpen] = useState(false);
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [trackerOpen, setTrackerOpen] = useState(false);
   const [detailOpen, setDetailOpen] = useState(false);
   const [selectedItem, setSelectedItem] = useState<PublicMenuItemWithCategory | null>(null);
@@ -206,7 +216,7 @@ export function PublicMenuApp({ qrToken }: { qrToken: string }) {
   }
 
   return (
-    <main className="min-h-dvh bg-background pb-32">
+    <main className="min-h-dvh overflow-x-clip bg-background pb-32">
       <header className="sticky top-0 z-30 border-b bg-background/95 px-4 py-3 backdrop-blur">
         <div className="flex items-center gap-3">
           {menu.hotel.logoUrl ? (
@@ -230,6 +240,16 @@ export function PublicMenuApp({ qrToken }: { qrToken: string }) {
           <div className="flex shrink-0 items-center gap-0.5">
             <LanguageToggle />
             <ThemeToggle />
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              aria-label={reviews("feedbackTitle")}
+              title={reviews("feedbackTitle")}
+              onClick={() => setFeedbackOpen(true)}
+            >
+              <MessageSquareHeart />
+            </Button>
             <Button
               type="button"
               variant="ghost"
@@ -271,7 +291,7 @@ export function PublicMenuApp({ qrToken }: { qrToken: string }) {
       </div>
 
       <nav className="sticky top-18 z-20 mt-3 border-b bg-background/95 px-4 py-2 backdrop-blur">
-        <div className="flex gap-2 overflow-x-auto">
+        <div className="flex gap-2 overflow-x-auto scroll-smooth">
           <Button
             type="button"
             variant={selectedCategory === "all" ? "default" : "outline"}
@@ -399,6 +419,11 @@ export function PublicMenuApp({ qrToken }: { qrToken: string }) {
         open={serviceOpen}
         onOpenChange={setServiceOpen}
       />
+      <FeedbackSheet
+        qrToken={qrToken}
+        open={feedbackOpen}
+        onOpenChange={setFeedbackOpen}
+      />
       <OrderTrackerSheet
         qrToken={qrToken}
         currency={menu.hotel.currency}
@@ -416,6 +441,7 @@ export function PublicMenuApp({ qrToken }: { qrToken: string }) {
           onOpenChange={setDetailOpen}
           currency={menu.hotel.currency}
           mode="public"
+          qrToken={qrToken}
           canOrder={menu.canOrder}
           quantityInCart={checkoutItems.find((cartItem) => cartItem.id === selectedItem.id)?.quantity ?? 0}
           onAddToCart={() => addToCart(selectedItem)}

@@ -2,6 +2,7 @@
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { OrderReviewCard } from "@/components/public-menu/order-review-card";
 import {
     Sheet,
     SheetContent,
@@ -188,6 +189,10 @@ export function OrderTrackerSheet({
                   </span>
                 </div>
               </div>
+
+              {(order.status === "SERVED" || order.status === "COMPLETED") && (
+                <OrderReviewCard key={order.id} qrToken={qrToken} order={order} />
+              )}
             </>
           )}
         </div>

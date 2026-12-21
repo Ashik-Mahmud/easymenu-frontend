@@ -34,6 +34,7 @@ export const HOTEL_NAV_ITEMS: NavItem[] = [
     ],
   },
   { id: "tables", labelKey: "nav.tables", href: "/dashboard/tables", icon: "table", roles: ["OWNER", "MANAGER", "WAITER"], showInMobileBottomNav: true },
+  { id: "reviews", labelKey: "nav.reviews", href: "/dashboard/reviews", icon: "star", roles: ["OWNER", "MANAGER"] },
   {
     id: "menu", labelKey: "nav.menu", icon: "utensils", roles: ["OWNER", "MANAGER", "CHEF"], showInMobileBottomNav: true, href: "/dashboard/menu/items",
     children: [

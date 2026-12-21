@@ -3,6 +3,7 @@
 import { playDashboardChime } from "@/lib/sound";
 import { useAuthStore } from "@/stores/auth.store";
 import { useQueryClient } from "@tanstack/react-query";
+import { useTranslations } from "next-intl";
 import { useEffect } from "react";
 import { io, type Socket } from "socket.io-client";
 import { toast } from "sonner";
@@ -11,6 +12,7 @@ export function useRealtimeDashboard() {
   const accessToken = useAuthStore((state) => state.accessToken);
   const isHydrated = useAuthStore((state) => state.isHydrated);
   const queryClient = useQueryClient();
+  const t = useTranslations("reviews");
 
   useEffect(() => {
     if (!isHydrated || !accessToken) return;
@@ -62,9 +64,48 @@ export function useRealtimeDashboard() {
     socket.on("table:updated", () => {
       void queryClient.invalidateQueries({ queryKey: ["tables"] });
     });
+    socket.on(
+      "review:created",
+      (payload: {
+        hasLowRating?: boolean;
+        rating?: number;
+        lowestRating?: number;
+        table?: { name?: string };
+        tableName?: string;
+        review?: { rating?: number; table?: { name?: string } };
+      }) => {
+        void queryClient.invalidateQueries({ queryKey: ["reviews"] });
+
+        const tableName =
+          payload.table?.name ??
+          payload.review?.table?.name ??
+          payload.tableName ??
+          t("unknownTable");
+        const rating =
+          payload.lowestRating ?? payload.review?.rating ?? payload.rating;
+
+        if (payload.hasLowRating === true) {
+          playDashboardChime();
+          toast.warning(
+            t("lowRatingAlert", {
+              table: tableName,
+              rating: rating ?? t("lowRatingRange"),
+            }),
+          );
+          return;
+        }
+
+        toast.info(
+          t("newReviewAlert", {
+            table: tableName,
+            rating: rating ?? "",
+          }),
+        );
+      },
+    );
 
     return () => {
       socket.disconnect();
     };
-  }, [accessToken, isHydrated, queryClient]);
+  }, [accessToken, isHydrated, queryClient, t]);
 }
