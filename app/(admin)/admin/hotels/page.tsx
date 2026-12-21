@@ -1,11 +1,5 @@
 "use client";
 
-import { useState } from "react";
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Building2, LockKeyhole, Plus, Search, SearchX } from "lucide-react";
-import { useLocale, useTranslations } from "next-intl";
-import { z } from "zod";
-import { toast } from "sonner";
 import { EmptyState } from "@/components/shared/empty-state";
 import { FormDialog, type FormField } from "@/components/shared/form-dialog";
 import { PaginationControls } from "@/components/shared/pagination-controls";
@@ -13,11 +7,17 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { api } from "@/lib/api";
 import { useDebounce } from "@/hooks/use-debounce";
+import { api } from "@/lib/api";
 import { useAuthStore } from "@/stores/auth.store";
 import type { SubscriptionStatus } from "@/types/auth.types";
 import { normalizePaginatedResponse } from "@/types/pagination.types";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Building2, LockKeyhole, Plus, Search, SearchX } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
+import { useState } from "react";
+import { toast } from "sonner";
+import { z } from "zod";
 
 interface Plan { id: string; name: string; monthlyPrice?: number; yearlyPrice?: number }
 interface Hotel {
@@ -28,7 +28,7 @@ interface Hotel {
   subscription?: { status?: SubscriptionStatus; endDate?: string; plan?: Plan | null } | null;
   plan?: Plan | null;
 }
-interface RenewValues { hotelId: string; planId: string; billingCycle: "MONTHLY" | "YEARLY"; amount: number; paymentMethod: string; transactionId: string }
+interface RenewValues { hotelId: string; planId: string; billingCycle: "MONTHLY" | "YEARLY"; paymentMethod: string; transactionId: string }
 
 export default function HotelsManagementPage() {
   const t = useTranslations("modules.hotels");
@@ -77,7 +77,7 @@ export default function HotelsManagementPage() {
     { name: "hotelId", label: labels("hotel"), type: "select", options: selectedHotel ? [{ value: selectedHotel.id, label: selectedHotel.name }] : [] },
     { name: "planId", label: labels("plan"), type: "select", options: (plansQuery.data ?? []).map((plan) => ({ value: plan.id, label: plan.name })) },
     { name: "billingCycle", label: labels("billingCycle"), type: "select", options: [{ value: "MONTHLY", label: labels("monthly") }, { value: "YEARLY", label: labels("yearly") }] },
-    { name: "amount", label: labels("amount"), type: "number", step: "0.01" },
+   // { name: "amount", label: labels("amount"), type: "number", step: "0.01" },
     { name: "paymentMethod", label: labels("paymentMethod"), type: "select", options: ["CASH", "BKASH", "NAGAD", "CARD"].map((value) => ({ value, label: labels(`paymentMethods.${value}`) })) },
     { name: "transactionId", label: labels("transactionId") },
   ];
@@ -100,7 +100,8 @@ export default function HotelsManagementPage() {
         </div>
       )}
       {query.data && <PaginationControls meta={{ ...query.data.meta, page, limit }} onPageChange={setPage} onLimitChange={(value) => { setLimit(value); setPage(1); }} />}
-      <FormDialog<RenewValues> key={`${selectedHotel?.id ?? "none"}-${renewOpen ? "open" : "closed"}`} open={renewOpen} onOpenChange={setRenewOpen} title={labels("renewSubscription")} description={selectedHotel?.name} submitLabel={labels("confirmRenewal")} schema={z.object({ hotelId: z.string().min(1, labels("required")), planId: z.string().min(1, labels("required")), billingCycle: z.enum(["MONTHLY", "YEARLY"]), amount: z.number().min(0), paymentMethod: z.string().min(1, labels("required")), transactionId: z.string() })} defaultValues={{ hotelId: selectedHotel?.id ?? "", planId: plansQuery.data?.[0]?.id ?? "", billingCycle: "MONTHLY", amount: plansQuery.data?.[0]?.monthlyPrice ?? 0, paymentMethod: "CASH", transactionId: "" }} fields={fields} onSubmit={(values) => renew.mutateAsync(values).then(() => undefined)} onError={() => toast.error(labels("subscriptionRenewFailed"))} />
+
+      <FormDialog<RenewValues> key={`${selectedHotel?.id ?? "none"}-${renewOpen ? "open" : "closed"}`} open={renewOpen} onOpenChange={setRenewOpen} title={labels("renewSubscription")} description={selectedHotel?.name} submitLabel={labels("confirmRenewal")} schema={z.object({ hotelId: z.string().min(1, labels("required")), planId: z.string().min(1, labels("required")), billingCycle: z.enum(["MONTHLY", "YEARLY"]), paymentMethod: z.string().min(1, labels("required")), transactionId: z.string() })} defaultValues={{ hotelId: selectedHotel?.id ?? "", planId: plansQuery.data?.[0]?.id ?? "", billingCycle: "MONTHLY", paymentMethod: "CASH", transactionId: "" }} fields={fields} onSubmit={(values) => renew.mutateAsync(values).then(() => undefined)} onError={() => toast.error(labels("subscriptionRenewFailed"))} />
     </div>
   );
 }
