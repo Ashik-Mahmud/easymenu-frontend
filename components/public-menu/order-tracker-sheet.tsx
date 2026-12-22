@@ -2,6 +2,7 @@
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { OrderReceiptModal } from "@/components/shared/order-receipt-modal";
 import { OrderReviewCard } from "@/components/public-menu/order-review-card";
 import {
     Sheet,
@@ -31,6 +32,13 @@ interface OrderTrackerSheetProps {
   onOpenChange: (open: boolean) => void;
   onSelectOrder: (orderId: string) => void;
   onOrderFinished: (orderId: string) => void;
+  hotel?: {
+    name: string;
+    slogan?: string | null;
+    address?: string | null;
+    phone?: string | null;
+    tableName?: string | null;
+  };
 }
 
 export function OrderTrackerSheet({
@@ -42,6 +50,7 @@ export function OrderTrackerSheet({
   onOpenChange,
   onSelectOrder,
   onOrderFinished,
+  hotel,
 }: OrderTrackerSheetProps) {
   const t = useTranslations("publicMenu");
   const locale = useLocale();
@@ -189,6 +198,20 @@ export function OrderTrackerSheet({
                   </span>
                 </div>
               </div>
+
+              {(order.paymentStatus.toUpperCase() === "PAID" ||
+                order.status === "SERVED" ||
+                order.status === "COMPLETED") && (
+                <OrderReceiptModal
+                  order={{
+                    ...order,
+                    orderType: "DINE_IN",
+                    tableName: hotel?.tableName,
+                  }}
+                  hotel={hotel}
+                  currency={currency}
+                />
+              )}
 
               {(order.status === "SERVED" || order.status === "COMPLETED") && (
                 <OrderReviewCard key={order.id} qrToken={qrToken} order={order} />

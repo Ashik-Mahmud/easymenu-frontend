@@ -26,6 +26,7 @@ import { normalizePaginatedResponse } from "@/types/pagination.types";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { OrderReceiptModal } from "@/components/shared/order-receipt-modal";
 
 type OrderStatus = "PENDING" | "CONFIRMED" | "PREPARING" | "SERVED" | "COMPLETED" | "CANCELLED";
 type RequestType = "CALL_WAITER" | "REQUEST_BILL" | "NEED_WATER" | "CLEAN_TABLE" | "NEED_TISSUE";
@@ -44,10 +45,15 @@ interface LiveOrder {
   invoiceNumber: string;
   orderType: "DINE_IN" | "TAKEAWAY";
   status: OrderStatus;
+  paymentStatus?: string;
+  paymentMethod?: string | null;
   table?: { name?: string } | null;
   tableName?: string | null;
   customerName?: string | null;
   customerNote?: string | null;
+  subTotal?: number;
+  vatAmount?: number;
+  discount?: number;
   items?: OrderItem[];
   grandTotal: number;
   createdAt: string;
@@ -74,6 +80,7 @@ export function LiveQuickView() {
   const pathname = usePathname();
   const queryClient = useQueryClient();
   const { isHydrated, accessToken, user } = useAuthStore();
+  const hotel = useAuthStore((state) => state.hotel);
   const role = user?.role;
   const canSeeRequests = role === "OWNER" || role === "MANAGER" || role === "WAITER";
   const canSeeOrders = canSeeRequests || role === "CHEF";
@@ -281,6 +288,10 @@ export function LiveQuickView() {
               </ul>
               {detailQuery.data.customerNote && <div className="rounded-lg bg-muted p-3"><p className="text-xs font-medium text-muted-foreground">{t("customerNote")}</p><p className="mt-1 text-sm">{detailQuery.data.customerNote}</p></div>}
               <div className="flex items-center justify-between border-t pt-3 font-semibold"><span>{t("grandTotal")}</span><span>{money.format(detailQuery.data.grandTotal)}</span></div>
+              <OrderReceiptModal
+                order={{ ...detailQuery.data, items: detailQuery.data.items ?? [] }}
+                hotel={hotel}
+              />
               <Link href="/dashboard/orders" className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline">{t("viewAllOrders")}<ChevronRight className="size-4" /></Link>
             </div>
           )}

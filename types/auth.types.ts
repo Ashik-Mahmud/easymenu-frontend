@@ -28,6 +28,8 @@ export interface HotelProfile {
   slogan?: string | null;
   logoUrl?: string | null;
   brandColor?: string | null;
+  address?: string | null;
+  phone?: string | null;
 }
 
 export interface SubscriptionPlan {

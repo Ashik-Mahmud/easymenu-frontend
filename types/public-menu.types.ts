@@ -6,6 +6,8 @@ export interface PublicMenuResponse {
     logoUrl: string | null;
     currency: string;
     vatPercentage: number;
+    address?: string | null;
+    phone?: string | null;
   };
   table: {
     id: string;
