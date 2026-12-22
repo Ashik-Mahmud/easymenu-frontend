@@ -58,6 +58,7 @@ export const HOTEL_NAV_ITEMS: NavItem[] = [
     ],
   },
   { id: "analytics", labelKey: "nav.analytics", href: "/dashboard/analytics", icon: "chart-column", roles: ["OWNER", "MANAGER"], requiredFeature: "analytics", lockedBehavior: "lock" },
+  { id: "sms", labelKey: "nav.sms", href: "/dashboard/sms", icon: "MessageSquare", roles: ["OWNER", "MANAGER"] },
   { id: "activity-logs", labelKey: "nav.activityLogs", href: "/dashboard/activity-logs", icon: "history", roles: ["SUPER_ADMIN"], requiredFeature: "activityLogs" },
   { id: "subscription", labelKey: "nav.subscription", href: "/dashboard/subscription", icon: "badge-dollar-sign", roles: ["OWNER", "MANAGER"] },
   { id: "hotel-settings", labelKey: "nav.hotelSettings", href: "/dashboard/settings", icon: "settings", roles: ["OWNER"] },
@@ -67,6 +68,7 @@ export const ADMIN_NAV_ITEMS: NavItem[] = [
   { id: "admin-dashboard", labelKey: "nav.adminDashboard", href: "/admin", icon: "layout-dashboard", roles: ["SUPER_ADMIN"] },
   { id: "hotels", labelKey: "nav.hotels", href: "/admin/hotels", icon: "building", roles: ["SUPER_ADMIN"] },
   { id: "plans", labelKey: "nav.plans", href: "/admin/plans", icon: "badge-dollar-sign", roles: ["SUPER_ADMIN"] },
+  { id: "admin-sms", labelKey: "nav.adminSms", href: "/admin/sms", icon: "MessageSquare", roles: ["SUPER_ADMIN"] },
   { id: "branding", labelKey: "nav.branding", href: "/admin/branding", icon: "palette", roles: ["SUPER_ADMIN"] },
   { id: "admin-logs", labelKey: "nav.adminActivityLogs", href: "/admin/activity-logs", icon: "history", roles: ["SUPER_ADMIN"] },
 ];

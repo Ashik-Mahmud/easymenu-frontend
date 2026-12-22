@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import { Building, ChartNoAxesColumn, History, LayoutDashboard, Menu, Palette, BadgeDollarSign } from "lucide-react";
+import { Building, ChartNoAxesColumn, History, LayoutDashboard, Menu, Palette, BadgeDollarSign, MessageSquare } from "lucide-react";
 import { ADMIN_NAV_ITEMS } from "@/config/access-control";
 import { RouteGuard } from "@/components/guards/route-guard";
 import { LanguageToggle } from "@/components/layout/language-toggle";
@@ -25,6 +25,7 @@ const iconMap: Record<string, Icons.LucideIcon> = {
   "badge-dollar-sign": BadgeDollarSign,
   palette: Palette,
   history: History,
+  MessageSquare,
 };
 
 const brandColors: Array<{ name: Brand; color: string }> = [

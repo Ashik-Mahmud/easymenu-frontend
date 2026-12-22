@@ -172,7 +172,7 @@ export default function PosPage() {
       )}
       <div className="grid gap-3">
         <div className="space-y-2"><Label htmlFor="customer-name">{t("customerNameOptional")}</Label><Input id="customer-name" value={customerName} onChange={(event) => setCustomerName(event.target.value)} /></div>
-        <div className="space-y-2"><Label htmlFor="customer-phone">{t("customerPhoneOptional")}</Label><Input id="customer-phone" type="tel" value={customerPhone} onChange={(event) => setCustomerPhone(event.target.value)} /></div>
+        <div className="space-y-2"><Label htmlFor="customer-phone">{t("customerPhoneOptional")}</Label><Input id="customer-phone" type="tel" value={customerPhone} onChange={(event) => setCustomerPhone(event.target.value)} /><p className="text-xs text-muted-foreground">{t("smsPhoneOptional")}</p></div>
         <div className="space-y-2"><Label htmlFor="customer-note">{t("customerNoteOptional")}</Label><textarea id="customer-note" rows={2} value={customerNote} onChange={(event) => setCustomerNote(event.target.value)} className="w-full resize-y rounded-lg border border-input bg-transparent px-2.5 py-2 text-sm outline-none dark:bg-input/30" /></div>
       </div>
       <div className="max-h-40 space-y-2 overflow-y-auto border-t pt-3">

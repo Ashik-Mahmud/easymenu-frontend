@@ -7,6 +7,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/component
 import { HOTEL_NAV_ITEMS, type NavItem } from "@/config/access-control";
 import { getNavItemAccess } from "@/lib/permissions";
 import { cn } from "@/lib/utils";
+import { useSmsBalance } from "@/hooks/use-sms-balance";
 import { useAuthStore } from "@/stores/auth.store";
 import * as Icons from "lucide-react";
 import { ChevronDown, ChevronLeft, ChevronRight, Lock } from "lucide-react";
@@ -35,6 +36,7 @@ const iconMap: Record<string, Icons.LucideIcon> = {
   "chart-column": Icons.ChartColumn,
   history: Icons.History,
   "badge-dollar-sign": Icons.BadgeDollarSign,
+  MessageSquare: Icons.MessageSquare,
   settings: Icons.Settings,
   star: Icons.Star,
 };
@@ -202,6 +204,12 @@ export function DashboardSidebar({
 }) {
   const t = useTranslations();
   const { user, hotel, subscription } = useAuthStore();
+  const smsBalance = useSmsBalance();
+  const smsBalanceLabel = smsBalance.isPending
+    ? t("sms.creditsLoading")
+    : smsBalance.isError
+      ? t("sms.creditsUnavailable")
+      : t("sms.creditsAvailable", { count: smsBalance.data?.smsCredits ?? 0 });
   const [remainingDays, setRemainingDays] = useState<number | null>(null);
   const isTrial = subscription?.status === "TRIALING";
 
@@ -237,6 +245,25 @@ export function DashboardSidebar({
         ))}
       </nav>
       <div className="space-y-2 border-t p-3">
+        {(user?.role === "OWNER" || user?.role === "MANAGER") && (
+          <Link
+            href="/dashboard/sms"
+            onClick={onNavigate}
+            title={compact ? smsBalanceLabel : undefined}
+            className={cn(
+              "flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium tabular-nums",
+              smsBalance.data && smsBalance.data.smsCredits < 1
+                ? "bg-amber-500/10 text-amber-700 hover:text-amber-800 dark:text-amber-300 dark:hover:text-amber-200"
+                : "bg-muted text-muted-foreground hover:text-foreground",
+              compact && "justify-center px-1",
+            )}
+          >
+            <Icons.MessageSquare className="size-3.5 shrink-0" />
+            {!compact && (
+              <span className="truncate">{smsBalanceLabel}</span>
+            )}
+          </Link>
+        )}
         {subscription && (
           <Link
             href="/dashboard/subscription"

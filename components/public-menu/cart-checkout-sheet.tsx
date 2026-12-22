@@ -158,6 +158,7 @@ export function CartCheckoutSheet({
                 onChange={(event) => setCustomerPhone(event.target.value)}
                 autoComplete="tel"
               />
+              <p className="text-xs text-muted-foreground">{t("smsPhoneOptional")}</p>
             </div>
           </div>
 
