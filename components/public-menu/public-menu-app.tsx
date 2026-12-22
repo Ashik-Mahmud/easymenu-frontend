@@ -427,6 +427,13 @@ export function PublicMenuApp({ qrToken }: { qrToken: string }) {
       <OrderTrackerSheet
         qrToken={qrToken}
         currency={menu.hotel.currency}
+        hotel={{
+          name: menu.hotel.name,
+          slogan: menu.hotel.slogan,
+          address: menu.hotel.address,
+          phone: menu.hotel.phone,
+          tableName: menu.table.name,
+        }}
         orderIds={safeActiveOrderIds}
         requestedOrderId={selectedOrderId}
         open={trackerOpen}

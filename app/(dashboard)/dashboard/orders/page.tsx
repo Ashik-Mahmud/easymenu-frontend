@@ -4,11 +4,18 @@ import { LoadingCards } from "@/components/dashboard/loading-cards";
 import { AddItemsDialog } from "@/components/orders/add-items-dialog";
 import { PaymentModal } from "@/components/orders/payment-modal";
 import { EmptyState } from "@/components/shared/empty-state";
+import { OrderReceiptModal } from "@/components/shared/order-receipt-modal";
 import { PaginationControls } from "@/components/shared/pagination-controls";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { useDebounce } from "@/hooks/use-debounce";
 import { api } from "@/lib/api";
@@ -16,7 +23,7 @@ import { useAuthStore } from "@/stores/auth.store";
 import { normalizePaginatedResponse } from "@/types/pagination.types";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { formatDistanceToNow } from "date-fns";
-import { Plus, ReceiptText, Search, SearchX } from "lucide-react";
+import { MoreHorizontal, Plus, ReceiptText, Search, SearchX } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -36,6 +43,7 @@ interface Order {
   orderType: "DINE_IN" | "TAKEAWAY";
   status: OrderStatus;
   paymentStatus: "UNPAID" | "PAID";
+  paymentMethod?: string | null;
   table?: { name?: string } | null;
   tableName?: string | null;
   customerName?: string | null;
@@ -59,6 +67,7 @@ export default function OrdersPage() {
   const isHydrated = useAuthStore((state) => state.isHydrated);
   const accessToken = useAuthStore((state) => state.accessToken);
   const role = useAuthStore((state) => state.user?.role);
+  const hotel = useAuthStore((state) => state.hotel);
   const [status, setStatus] = useState<"ALL_ACTIVE" | OrderStatus>("ALL_ACTIVE");
   const [payment, setPayment] = useState<"ALL" | "UNPAID" | "PAID">("ALL");
   const [search, setSearch] = useState("");
@@ -158,6 +167,11 @@ export default function OrdersPage() {
             order.status === "CANCELLED" ? "destructive" :
             order.status === "PENDING" ? "secondary" :
             ["SERVED", "COMPLETED"].includes(order.status) ? "default" : "outline";
+          const canAddItemsToOrder =
+            canAddItems &&
+            !(["COMPLETED", "CANCELLED"] as OrderStatus[]).includes(order.status) &&
+            order.paymentStatus !== "PAID";
+          const canCancelOrder = order.status === "PENDING";
 
           return (
             <Card key={order.id} className="min-w-0">
@@ -194,21 +208,51 @@ export default function OrdersPage() {
                 </div>
                 <div className="flex justify-between border-t pt-3 font-semibold"><span>{t("grandTotal")}</span><span className="font-mono">{money.format(order?.grandTotal)}</span></div>
               </CardContent>
-              <CardFooter className={`flex flex-wrap gap-2 ${status === "CANCELLED" || status === "COMPLETED" ? "opacity-0" : ""}`}>
-                {nextStatus[order.status] && (
-                  <>
-                    <Button size="sm" onClick={() => statusMutation.mutate({ id: order.id, nextStatus: nextStatus[order.status]! })} disabled={statusMutation.isPending}>{nextStatusLabel[order.status]}</Button>
-                    {order.status === "PENDING" && (
-                      <Button size="sm" variant="destructive" onClick={() => statusMutation.mutate({ id: order.id, nextStatus: "CANCELLED" })} disabled={statusMutation.isPending}>{t("cancel")}</Button>
-                    )}
-                  </>
-                )}
-                {canAddItems && !(["COMPLETED", "CANCELLED"] as OrderStatus[]).includes(order.status) && order.paymentStatus !== "PAID" && (
-                  <Button size="sm" variant="outline" onClick={() => setSelectedAddOrder(order.id)}><Plus />{t("addItems")}</Button>
-                )}
-                {canSettle && order.paymentStatus === "UNPAID" && order.status !== "CANCELLED" && (
-                  <Button size="sm" variant="outline" onClick={() => setSelectedPaymentOrder(order)}><ReceiptText />{t("settlePay")}</Button>
-                )}
+              <CardFooter className="flex items-center justify-between gap-2 border-t pt-4">
+                <div className="flex min-w-0 flex-wrap gap-2">
+                  {nextStatus[order.status] && (
+                    <Button size="sm" onClick={() => statusMutation.mutate({ id: order.id, nextStatus: nextStatus[order.status]! })} disabled={statusMutation.isPending}>
+                      {nextStatusLabel[order.status]}
+                    </Button>
+                  )}
+                  {canSettle && order.paymentStatus === "UNPAID" && order.status !== "CANCELLED" && (
+                    <Button size="sm" variant="outline" onClick={() => setSelectedPaymentOrder(order)}>
+                      <ReceiptText />
+                      {t("settlePay")}
+                    </Button>
+                  )}
+                </div>
+                <div className="flex shrink-0 items-center gap-1">
+                  <OrderReceiptModal order={order} hotel={hotel} iconOnly />
+                  {(canAddItemsToOrder || canCancelOrder) && (
+                    <DropdownMenu>
+                      <DropdownMenuTrigger
+                        render={
+                          <Button type="button" size="icon-sm" variant="ghost" aria-label={t("orderActions")}>
+                            <MoreHorizontal />
+                          </Button>
+                        }
+                      />
+                      <DropdownMenuContent align="end">
+                        {canAddItemsToOrder && (
+                          <DropdownMenuItem onClick={() => setSelectedAddOrder(order.id)}>
+                            <Plus />
+                            {t("addItems")}
+                          </DropdownMenuItem>
+                        )}
+                        {canCancelOrder && (
+                          <DropdownMenuItem
+                            variant="destructive"
+                            onClick={() => statusMutation.mutate({ id: order.id, nextStatus: "CANCELLED" })}
+                            disabled={statusMutation.isPending}
+                          >
+                            {t("cancel")}
+                          </DropdownMenuItem>
+                        )}
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  )}
+                </div>
               </CardFooter>
             </Card>
           );
