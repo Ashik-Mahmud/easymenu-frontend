@@ -1,7 +1,7 @@
 "use client";
 
-import { EmptyState } from "@/components/shared/empty-state";
 import { LoadingCards } from "@/components/dashboard/loading-cards";
+import { EmptyState } from "@/components/shared/empty-state";
 import { PaginationControls } from "@/components/shared/pagination-controls";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -12,14 +12,14 @@ import { useDebounce } from "@/hooks/use-debounce";
 import { useSmsBalance } from "@/hooks/use-sms-balance";
 import { api } from "@/lib/api";
 import { useAuthStore } from "@/stores/auth.store";
-import type {
-  SmsCreditTransactionItem,
-  SmsCreditTransactionType,
-  SmsLogItem,
-  SmsPurpose,
-  SmsStatus,
-} from "@/types/sms.types";
 import { normalizePaginatedResponse } from "@/types/pagination.types";
+import type {
+    SmsCreditTransactionItem,
+    SmsCreditTransactionType,
+    SmsLogItem,
+    SmsPurpose,
+    SmsStatus,
+} from "@/types/sms.types";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { MessageSquare, SearchX, Wallet } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
@@ -220,7 +220,7 @@ export default function SmsPage() {
                       <Badge variant="secondary">{t(`purposeOptions.${log.purpose}`)}</Badge>
                       <span className="text-xs text-muted-foreground">{formatDate(log.createdAt, locale)}</span>
                     </div>
-                    <p className="break-words text-sm text-muted-foreground">{log.message}</p>
+                    <p className="wrap-break-word text-sm text-muted-foreground">{log.message}</p>
                     {log.errorMessage && <p className="text-xs text-rose-700 dark:text-rose-300">{log.errorMessage}</p>}
                   </article>
                 ))}
@@ -242,7 +242,7 @@ export default function SmsPage() {
                         <td className="px-3 py-3 font-medium tabular-nums">{log.recipientPhone}</td>
                         <td className="px-3 py-3"><Badge variant="secondary">{t(`purposeOptions.${log.purpose}`)}</Badge></td>
                         <td className="max-w-sm px-3 py-3">
-                          <p className="break-words">{log.message}</p>
+                          <p className="wrap-break-word">{log.message}</p>
                           {log.errorMessage && <p className="mt-1 text-xs text-rose-700 dark:text-rose-300">{log.errorMessage}</p>}
                         </td>
                         <td className="px-3 py-3"><StatusBadge status={log.status} label={t(`statusOptions.${log.status}`)} /></td>
@@ -336,7 +336,7 @@ export default function SmsPage() {
                         </td>
                         <td className="px-3 py-3 tabular-nums">{number.format(transaction.balanceAfter)}</td>
                         <td className="px-3 py-3 tabular-nums">{transaction.pricePaid != null ? money.format(transaction.pricePaid) : "—"}</td>
-                        <td className="max-w-xs break-words px-3 py-3 text-muted-foreground">{transaction.note || "—"}</td>
+                        <td className="max-w-xs wrap-break-word px-3 py-3 text-muted-foreground">{transaction.note || "—"}</td>
                         <td className="whitespace-nowrap px-3 py-3 text-muted-foreground">{formatDate(transaction.createdAt, locale)}</td>
                       </tr>;
                     })}

@@ -2,15 +2,15 @@
 
 import { Button } from "@/components/ui/button";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogHeader,
+    DialogTitle,
 } from "@/components/ui/dialog";
-import { useLocale, useTranslations } from "next-intl";
 import { toPng } from "html-to-image";
 import { Download, Printer, ReceiptText, Share2 } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 
@@ -245,7 +245,7 @@ export function OrderReceiptModal({
 
           <div
             ref={receiptRef}
-            className="receipt-print-root mx-auto w-full max-w-[340px] bg-white px-5 py-6 font-mono text-[13px] leading-relaxed text-zinc-900"
+            className="receipt-print-root mx-auto w-full max-w-85 bg-white px-5 py-6 font-mono text-[13px] leading-relaxed text-zinc-900"
           >
             <header className="space-y-1 text-center">
               <h2 className="text-lg font-bold leading-tight">
@@ -284,7 +284,7 @@ export function OrderReceiptModal({
                   key={item.id ?? `${item.name ?? item.menuItem?.name}-${index}`}
                   className="grid grid-cols-[1fr_auto_auto] gap-x-3"
                 >
-                  <span className="break-words">{item.menuItem?.name ?? item.name ?? t("item")}</span>
+                  <span className="wrap-break-word">{item.menuItem?.name ?? item.name ?? t("item")}</span>
                   <span className="text-center">{item.quantity}</span>
                   <span className="text-right tabular-nums">
                     {money.format(getItemPrice(item) * item.quantity)}

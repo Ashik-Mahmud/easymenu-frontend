@@ -1,7 +1,7 @@
 "use client";
 
-import { EmptyState } from "@/components/shared/empty-state";
 import { LoadingCards } from "@/components/dashboard/loading-cards";
+import { EmptyState } from "@/components/shared/empty-state";
 import { PaginationControls } from "@/components/shared/pagination-controls";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -10,15 +10,15 @@ import { Input } from "@/components/ui/input";
 import { useDebounce } from "@/hooks/use-debounce";
 import { api } from "@/lib/api";
 import { useAuthStore } from "@/stores/auth.store";
-import type {
-  SmsCreditTransactionItem,
-  SmsCreditTransactionType,
-  SmsGatewayBalanceResponse,
-  SmsLogItem,
-  SmsPurpose,
-  SmsStatus,
-} from "@/types/sms.types";
 import { normalizePaginatedResponse } from "@/types/pagination.types";
+import type {
+    SmsCreditTransactionItem,
+    SmsCreditTransactionType,
+    SmsGatewayBalanceResponse,
+    SmsLogItem,
+    SmsPurpose,
+    SmsStatus,
+} from "@/types/sms.types";
 import { keepPreviousData, useMutation, useQuery } from "@tanstack/react-query";
 import { Activity, Building2, CircleDollarSign, MessageSquare, RefreshCw, Search, SearchX, Send } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
@@ -186,7 +186,7 @@ export default function AdminSmsPage() {
                 <div className="min-w-0 space-y-1">
                   <div className="flex flex-wrap items-center gap-2"><span className="font-medium">{log.recipientPhone}</span><Badge variant="outline">{t(`admin.purposes.${log.purpose}`)}</Badge><Badge variant={log.status === "SENT" ? "secondary" : log.status === "FAILED" ? "destructive" : "outline"}>{t(`admin.statuses.${log.status}`)}</Badge></div>
                   <p className="text-xs text-muted-foreground">{getHotelName(log)} · {dateTime(log.createdAt)}</p>
-                  <p className="break-words text-sm text-muted-foreground">{log.message}</p>
+                  <p className="wrap-break-word text-sm text-muted-foreground">{log.message}</p>
                   {log.errorMessage && <p className="text-xs text-destructive">{log.errorMessage}</p>}
                 </div>
                 {log.providerResponse && <p className="break-all text-xs text-muted-foreground sm:max-w-56">{log.providerResponse}</p>}

@@ -17,13 +17,14 @@ import {
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { api } from "@/lib/api";
 import { isDashboardSoundMuted, setDashboardSoundMuted } from "@/lib/sound";
-import { normalizePaginatedResponse } from "@/types/pagination.types";
 import { useAuthStore } from "@/stores/auth.store";
+import { normalizePaginatedResponse } from "@/types/pagination.types";
 import { useQuery } from "@tanstack/react-query";
 import { Bell, BellRing, ClipboardList, Menu, Volume2, VolumeX } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useState } from "react";
+import { BrandPicker } from "./admin-shell";
 
 export function DashboardHeader() {
   const t = useTranslations("dashboard");
@@ -112,6 +113,7 @@ export function DashboardHeader() {
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
+        <BrandPicker />
         <LanguageToggle />
         <ThemeToggle />
         <UserMenu />

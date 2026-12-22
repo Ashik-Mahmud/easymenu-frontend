@@ -1,32 +1,32 @@
 "use client";
 
-import { useState } from "react";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useLocale, useTranslations } from "next-intl";
-import { formatDistanceToNow } from "date-fns";
-import { bn, enUS } from "date-fns/locale";
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import {
-  BellRing,
-  CheckCircle2,
-  ChevronRight,
-  Circle,
-  Clock3,
-  Droplets,
-  Eye,
-  ReceiptText,
-  Sparkles,
-  X,
-} from "lucide-react";
-import { toast } from "sonner";
-import { api } from "@/lib/api";
-import { useAuthStore } from "@/stores/auth.store";
-import { normalizePaginatedResponse } from "@/types/pagination.types";
+import { OrderReceiptModal } from "@/components/shared/order-receipt-modal";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { OrderReceiptModal } from "@/components/shared/order-receipt-modal";
+import { api } from "@/lib/api";
+import { useAuthStore } from "@/stores/auth.store";
+import { normalizePaginatedResponse } from "@/types/pagination.types";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { formatDistanceToNow } from "date-fns";
+import { bn, enUS } from "date-fns/locale";
+import {
+    BellRing,
+    CheckCircle2,
+    ChevronRight,
+    Circle,
+    Clock3,
+    Droplets,
+    Eye,
+    ReceiptText,
+    Sparkles,
+    X,
+} from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useState } from "react";
+import { toast } from "sonner";
 
 type OrderStatus = "PENDING" | "CONFIRMED" | "PREPARING" | "SERVED" | "COMPLETED" | "CANCELLED";
 type RequestType = "CALL_WAITER" | "REQUEST_BILL" | "NEED_WATER" | "CLEAN_TABLE" | "NEED_TISSUE";
@@ -182,7 +182,7 @@ export function LiveQuickView() {
       {open && (
         <section
           aria-label={t("liveActivity")}
-          className="fixed inset-x-2 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-40 flex max-h-[72dvh] flex-col overflow-hidden rounded-2xl border bg-card/95 shadow-2xl backdrop-blur-md md:inset-x-auto md:bottom-20 md:right-6 md:w-[26rem]"
+          className="fixed inset-x-2 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-40 flex max-h-[72dvh] flex-col overflow-hidden rounded-2xl border bg-card/95 shadow-2xl backdrop-blur-md md:inset-x-auto md:bottom-20 md:right-6 md:w-104"
         >
           <header className="flex items-center justify-between gap-3 border-b px-4 py-3">
             <div className="flex min-w-0 items-center gap-2">
