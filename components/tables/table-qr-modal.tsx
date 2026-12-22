@@ -8,7 +8,6 @@ import { api } from "@/lib/api";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Copy, Download, Printer, RefreshCw } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { createPortal } from "react-dom";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 
@@ -74,6 +73,44 @@ export function TableQrModal({
       toast.error(t("qrCardDownloadFailed"));
     }
   };
+  const printCard = async () => {
+    if (!cardRef.current || !table) return;
+    const printWindow = window.open("", "_blank");
+    if (!printWindow) {
+      toast.error(t("qrPrintFailed"));
+      return;
+    }
+
+    try {
+      const dataUrl = await toPng(cardRef.current, { pixelRatio: 3, cacheBust: true });
+      const printDocument = printWindow.document;
+      printDocument.open();
+      printDocument.write("<!doctype html><html><head><meta charset=\"utf-8\"><title></title></head><body></body></html>");
+      printDocument.close();
+      printDocument.title = table.name;
+
+      const style = printDocument.createElement("style");
+      style.textContent = "@page { size: auto; margin: 12mm; } html, body { margin: 0; padding: 0; } img { display: block; width: 320px; max-width: 100%; height: auto; margin: 0 auto; }";
+      printDocument.head.append(style);
+
+      const image = printDocument.createElement("img");
+      image.alt = table.name;
+      image.onload = () => {
+        printWindow.focus();
+        printWindow.print();
+      };
+      image.onerror = () => {
+        printWindow.close();
+        toast.error(t("qrPrintFailed"));
+      };
+      printWindow.onafterprint = () => printWindow.close();
+      image.src = dataUrl;
+      printDocument.body.append(image);
+    } catch {
+      printWindow.close();
+      toast.error(t("qrPrintFailed"));
+    }
+  };
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(link);
@@ -117,7 +154,7 @@ export function TableQrModal({
           <Download className="h-3.5 w-3.5" />
           <span className="truncate">{t("downloadQrCard")}</span>
         </Button>
-        <Button type="button" variant="outline" size="sm" onClick={() => window.print()} className="w-full gap-1.5">
+        <Button type="button" variant="outline" size="sm" onClick={() => void printCard()} className="w-full gap-1.5">
           <Printer className="h-3.5 w-3.5" />
           <span className="truncate">{t("printQr")}</span>
         </Button>
@@ -142,18 +179,6 @@ export function TableQrModal({
     </div>
   </DialogContent>
 </Dialog>
-{open && table && link && createPortal(
-  <div className="single-qr-print-area" aria-hidden="true">
-    <TableQrCard
-      hotelName={hotelName}
-      tableName={table.name}
-      link={link}
-      scanToOrderLabel={t("scanToOrder")}
-      scannerCaption={table.capacity ? `${hotelName} · Camera / QR Scanner` : "Camera / QR Scanner"}
-    />
-  </div>,
-  document.body,
-)}
 
 <Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>
   <DialogContent className="sm:max-w-sm">

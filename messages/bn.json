@@ -374,6 +374,7 @@
     "cutAlongLines": "ড্যাশ করা রেখা বরাবর কাটুন", "downloadRawQr": "Raw QR PNG ডাউনলোড",
     "downloadQrCard": "কার্ড PNG ডাউনলোড", "printSelected": "প্রিন্ট / PDF হিসেবে সংরক্ষণ",
     "close": "বন্ধ করুন", "qrCardDownloadFailed": "QR কার্ড ডাউনলোড করা যায়নি।",
+    "qrPrintFailed": "QR প্রিন্ট প্রিভিউ খোলা যায়নি। পপ-আপ চালু করে আবার চেষ্টা করুন।",
     "noTables": "এখনো কোনো টেবিল যোগ করা হয়নি।", "tableQr": "টেবিলের QR কোড", "scanToOrder": "অর্ডার করতে স্ক্যান করুন",
     "downloadPng": "PNG ডাউনলোড", "printQr": "QR কার্ড প্রিন্ট", "copyLink": "লিংক কপি",
     "linkCopied": "লিংক কপি হয়েছে।", "copyFailed": "লিংক কপি করা যায়নি।",

@@ -374,6 +374,7 @@
     "cutAlongLines": "Cut along the dotted lines", "downloadRawQr": "Download Raw QR PNG",
     "downloadQrCard": "Download Card PNG", "printSelected": "Print / Save as PDF",
     "close": "Close", "qrCardDownloadFailed": "Could not download the QR card.",
+    "qrPrintFailed": "Could not open the QR print preview. Allow pop-ups and try again.",
     "noTables": "No tables have been added yet.", "tableQr": "Table QR code", "scanToOrder": "Scan to Order",
     "downloadPng": "Download PNG", "printQr": "Print QR Card", "copyLink": "Copy Link",
     "linkCopied": "Link copied.", "copyFailed": "Could not copy the link.",

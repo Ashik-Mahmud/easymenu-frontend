@@ -11,10 +11,11 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { TableQrCard } from "@/components/tables/table-qr-card";
-import { useMemo, useState, useSyncExternalStore } from "react";
-import { createPortal } from "react-dom";
+import { toPng } from "html-to-image";
+import { useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useTranslations } from "next-intl";
 import { Printer } from "lucide-react";
+import { toast } from "sonner";
 
 interface TableInfo {
   id: string;
@@ -34,6 +35,7 @@ function QrCardsGrid({
   origin,
   scanToOrderLabel,
   cutAlongLinesLabel,
+  onCardRef,
 }: {
   tables: TableInfo[];
   columns: 2 | 3;
@@ -41,11 +43,16 @@ function QrCardsGrid({
   origin: string;
   scanToOrderLabel: string;
   cutAlongLinesLabel: string;
+  onCardRef?: (tableId: string, element: HTMLElement | null) => void;
 }) {
   return (
-    <div className={`bulk-qr-grid bulk-qr-grid-${columns} grid ${columns === 2 ? "grid-cols-2" : "grid-cols-3"} gap-3 sm:gap-4`}>
+    <div className={`grid ${columns === 2 ? "grid-cols-2" : "grid-cols-3"} gap-3 sm:gap-4`}>
       {tables.map((table) => (
-        <article key={table.id} className="bulk-qr-card border border-dashed border-zinc-300 bg-white p-1.5">
+        <article
+          key={table.id}
+          ref={(element) => onCardRef?.(table.id, element)}
+          className="border border-dashed border-zinc-300 bg-white p-1.5"
+        >
           <TableQrCard
             hotelName={hotelName}
             tableName={table.name}
@@ -86,6 +93,8 @@ export function BulkQrPrintModal({
   const [from, setFrom] = useState(1);
   const [to, setTo] = useState<number | null>(null);
   const [columns, setColumns] = useState<2 | 3>(2);
+  const [isPrinting, setIsPrinting] = useState(false);
+  const cardRefs = useRef(new Map<string, HTMLElement>());
   const origin = useSyncExternalStore(subscribeToOrigin, getOriginSnapshot, getServerOriginSnapshot);
   const selectedSet = useMemo(
     () => new Set(selectedIds ?? tables.map((table) => table.id)),
@@ -133,16 +142,69 @@ export function BulkQrPrintModal({
     onOpenChange(nextOpen);
   };
 
+  const printSelected = async () => {
+    if (selectedTables.length === 0 || isPrinting) return;
+    const printWindow = window.open("", "_blank");
+    if (!printWindow) {
+      toast.error(t("qrPrintFailed"));
+      return;
+    }
+
+    setIsPrinting(true);
+    try {
+      const cardImages: string[] = [];
+      for (const table of selectedTables) {
+        const element = cardRefs.current.get(table.id);
+        if (!element) throw new Error(`Missing QR card for table ${table.id}`);
+        cardImages.push(await toPng(element, { pixelRatio: 3, cacheBust: true }));
+      }
+
+      const printDocument = printWindow.document;
+      printDocument.open();
+      printDocument.write("<!doctype html><html><head><meta charset=\"utf-8\"><title></title></head><body></body></html>");
+      printDocument.close();
+      printDocument.title = t("bulkQrTitle");
+
+      const style = printDocument.createElement("style");
+      style.textContent = `@page { size: A4; margin: 10mm; } html, body { margin: 0; padding: 0; } * { box-sizing: border-box; print-color-adjust: exact; -webkit-print-color-adjust: exact; } .qr-grid { display: grid; grid-template-columns: repeat(${columns}, minmax(0, 1fr)); gap: 4mm; align-items: start; } .qr-card { width: 100%; height: auto; display: block; break-inside: avoid; page-break-inside: avoid; }`;
+      printDocument.head.append(style);
+
+      const grid = printDocument.createElement("main");
+      grid.className = "qr-grid";
+      const imageLoads = selectedTables.map((table, index) => {
+        const card = printDocument.createElement("img");
+        card.className = "qr-card";
+        card.alt = table.name;
+        grid.append(card);
+        return new Promise<void>((resolve, reject) => {
+          card.onload = () => resolve();
+          card.onerror = () => reject(new Error(`Could not load QR card for table ${table.id}`));
+          card.src = cardImages[index];
+        });
+      });
+      printDocument.body.append(grid);
+      await Promise.all(imageLoads);
+      printWindow.onafterprint = () => printWindow.close();
+      printWindow.focus();
+      printWindow.print();
+    } catch {
+      printWindow.close();
+      toast.error(t("qrPrintFailed"));
+    } finally {
+      setIsPrinting(false);
+    }
+  };
+
   return (
     <>
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="bulk-qr-print-dialog max-h-[92dvh] overflow-y-auto sm:max-w-5xl">
+      <DialogContent className="max-h-[92dvh] overflow-y-auto sm:max-w-5xl">
         <DialogHeader>
           <DialogTitle>{t("bulkQrTitle")}</DialogTitle>
           <DialogDescription>{t("bulkQrDescription")}</DialogDescription>
         </DialogHeader>
 
-        <div className="bulk-qr-print-controls space-y-4">
+        <div className="space-y-4">
           <div className="flex flex-wrap items-end gap-3">
             <Button type="button" variant="outline" size="sm" onClick={toggleAll} disabled={tables.length === 0 || isLoading}>
               {allSelected ? t("clearAll") : t("selectAll")}
@@ -229,34 +291,25 @@ export function BulkQrPrintModal({
               origin={origin}
               scanToOrderLabel={t("scanToOrder")}
               cutAlongLinesLabel={t("cutAlongLines")}
+              onCardRef={(tableId, element) => {
+                if (element) cardRefs.current.set(tableId, element);
+                else cardRefs.current.delete(tableId);
+              }}
             />
           ) : (
             <p className="py-10 text-center text-sm text-zinc-500">{t("selectedCount", { selected: 0, total: tables.length })}</p>
           )}
         </div>
 
-        <DialogFooter className="bulk-qr-print-controls">
+        <DialogFooter>
           <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>{t("close")}</Button>
-          <Button type="button" onClick={() => window.print()} disabled={selectedTables.length === 0}>
+          <Button type="button" onClick={() => void printSelected()} disabled={selectedTables.length === 0 || isPrinting}>
             <Printer />
             {t("printSelected")}
           </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
-    {open && origin && createPortal(
-      <div className="bulk-qr-print-area" aria-hidden="true">
-        <QrCardsGrid
-          tables={selectedTables}
-          columns={columns}
-          hotelName={hotelName}
-          origin={origin}
-          scanToOrderLabel={t("scanToOrder")}
-          cutAlongLinesLabel={t("cutAlongLines")}
-        />
-      </div>,
-      document.body,
-    )}
     </>
   );
 }
