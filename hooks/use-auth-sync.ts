@@ -15,6 +15,7 @@ interface AuthContext {
 export function useAuthSync() {
   const accessToken = useAuthStore((state) => state.accessToken);
   const isHydrated = useAuthStore((state) => state.isHydrated);
+  const user = useAuthStore((state) => state.user);
   const setUserContext = useAuthStore((state) => state.setUserContext);
 
   const query = useQuery({
@@ -31,12 +32,35 @@ export function useAuthSync() {
     },
     enabled: isHydrated && Boolean(accessToken),
     staleTime: 60_000,
+    refetchOnWindowFocus: "always",
+  });
+
+  const currentSubscriptionQuery = useQuery({
+    queryKey: ["subscriptions", "current", user?.hotelId],
+    queryFn: async () => {
+      const response = await api.get<SubscriptionSummary>("/subscriptions/current");
+      return response.data;
+    },
+    enabled:
+      isHydrated &&
+      Boolean(accessToken) &&
+      Boolean(user?.hotelId) &&
+      (user?.role === "OWNER" || user?.role === "MANAGER"),
     refetchOnWindowFocus: true,
   });
 
   useEffect(() => {
-    if (query.data) setUserContext(query.data);
-  }, [query.data, setUserContext]);
+    if (query.data) {
+      setUserContext({
+        ...query.data,
+        subscription: currentSubscriptionQuery.isSuccess
+          ? currentSubscriptionQuery.data
+          : query.data.subscription,
+      });
+    } else if (currentSubscriptionQuery.isSuccess) {
+      setUserContext({ subscription: currentSubscriptionQuery.data });
+    }
+  }, [currentSubscriptionQuery.data, currentSubscriptionQuery.isSuccess, query.data, setUserContext]);
 
   return query;
 }

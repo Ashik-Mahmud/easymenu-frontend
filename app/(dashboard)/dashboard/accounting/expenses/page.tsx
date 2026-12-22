@@ -134,7 +134,7 @@ export default function ExpensesPage() {
             <Card key={expense.id}>
               <CardHeader className="flex flex-row items-start justify-between gap-3">
                 <div className="min-w-0"><CardTitle className="truncate">{expense.title}</CardTitle><p className="mt-1 text-xs text-muted-foreground">{new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(new Date(expense.expenseDate))}</p></div>
-                <Badge variant="outline">{labels(`expenseCategory.${expense.category}`)}</Badge>
+                <Badge variant="outline">{expense.category !== 'Inventory / Market' ? labels(`expenseCategory.${expense.category}`) : expense.category}</Badge>
               </CardHeader>
               <CardContent className="space-y-3">
                 <p className="text-lg font-semibold font-mono">{money.format(expense.amount)}</p>

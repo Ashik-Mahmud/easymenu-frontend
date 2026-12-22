@@ -15,6 +15,9 @@ export function hasFeatureAccess(
   if (featureKey === "analytics") {
     return Boolean(subscription?.plan?.hasAnalytics ?? subscription?.hasAnalytics);
   }
+  if (featureKey === "inventory") {
+    return Boolean(subscription?.plan?.hasInventory);
+  }
   const planFeature = subscription?.plan?.features?.[featureKey];
   const futureFeature = subscription?.futureFeatures?.[featureKey];
   if (planFeature !== undefined) return planFeature;
