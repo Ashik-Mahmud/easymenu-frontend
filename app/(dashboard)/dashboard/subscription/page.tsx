@@ -10,6 +10,7 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
 import { SupportContactCard } from "@/components/subscription/support-contact-card";
+import { useSmsBalance } from "@/hooks/use-sms-balance";
 import { api } from "@/lib/api";
 import { useDebounce } from "@/hooks/use-debounce";
 import { useAuthStore } from "@/stores/auth.store";
@@ -19,6 +20,7 @@ import { keepPreviousData, useQueries } from "@tanstack/react-query";
 import { BadgeDollarSign, Check, Search, SearchX } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
+import Link from "next/link";
 
 interface CurrentData extends SubscriptionSummary {
   tablesUsed?: number;
@@ -35,6 +37,7 @@ interface PlanOption {
   maxTables?: number;
   maxStaff?: number;
   hasAnalytics?: boolean;
+  includedSmsCredits?: number;
 }
 
 export default function SubscriptionPage() {
@@ -49,6 +52,7 @@ export default function SubscriptionPage() {
   const debouncedPlanSearch = useDebounce(planSearch);
   const isHydrated = useAuthStore((state) => state.isHydrated);
   const accessToken = useAuthStore((state) => state.accessToken);
+  const smsBalance = useSmsBalance();
   const results = useQueries({
     queries: [
       {
@@ -138,6 +142,18 @@ export default function SubscriptionPage() {
           />
         </CardContent>
       </Card>
+      <Link
+        href="/dashboard/sms"
+        className="flex items-center justify-between gap-4 rounded-xl border bg-card p-4 transition-colors hover:bg-accent/50"
+      >
+        <div>
+          <p className="text-sm font-medium">{t("smsCredits")}</p>
+          <p className="mt-1 text-xs text-muted-foreground">{t("smsCreditsDescription")}</p>
+        </div>
+        <span className="shrink-0 text-2xl font-semibold tabular-nums">
+          {smsBalance.isPending ? "—" : number.format(smsBalance.data?.smsCredits ?? 0)}
+        </span>
+      </Link>
       <section className="space-y-4">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
@@ -173,6 +189,11 @@ export default function SubscriptionPage() {
                 <PlanFeature label={t("maxTables", { count: number.format(plan.maxTables ?? 0) })} />
                 <PlanFeature label={t("maxStaff", { count: number.format(plan.maxStaff ?? 0) })} />
                 <PlanFeature label={plan.hasAnalytics ? t("analyticsIncluded") : t("analyticsNotIncluded")} included={Boolean(plan.hasAnalytics)} />
+                {(plan.includedSmsCredits ?? 0) > 0 && (
+                  <PlanFeature
+                    label={t("includedSmsCredits", { count: number.format(plan.includedSmsCredits ?? 0) })}
+                  />
+                )}
               </CardContent>
             </Card>
           ))}
