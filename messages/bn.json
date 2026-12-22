@@ -760,6 +760,8 @@
     "orderProgress": "অর্ডারের অগ্রগতি",
     "orderedItems": "আইটেম",
     "invoiceNumber": "অর্ডার নম্বর",
+    "estimatedTime": "আনুমানিক {range} মিনিট",
+    "cookingWithEstimate": "রান্না চলছে · আনুমানিক {range} মিনিট",
     "orderHistoryCouldNotLoad": "সংরক্ষিত অর্ডার ট্র্যাকিংয়ের তথ্য পড়া যায়নি।",
     "orderTrackSaveFailed": "অর্ডার হয়েছে, তবে এই ডিভাইসে ট্র্যাকিং সংরক্ষণ করা যায়নি।",
     "status": {

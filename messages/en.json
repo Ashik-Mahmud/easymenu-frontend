@@ -759,6 +759,8 @@
     "orderProgress": "Order progress",
     "orderedItems": "Items",
     "invoiceNumber": "Order number",
+    "estimatedTime": "Estimated {range} min",
+    "cookingWithEstimate": "Cooking · Est. {range} min",
     "orderHistoryCouldNotLoad": "Saved order tracking information could not be read.",
     "orderTrackSaveFailed": "Your order was placed, but tracking could not be saved on this device.",
     "status": {

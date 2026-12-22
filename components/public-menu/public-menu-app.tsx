@@ -33,7 +33,7 @@ import {
   UtensilsCrossed,
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { toast } from "sonner";
 
 const EMPTY_CART: CartItem[] = [];
@@ -62,6 +62,7 @@ export function PublicMenuApp({ qrToken }: { qrToken: string }) {
   const [detailOpen, setDetailOpen] = useState(false);
   const [selectedItem, setSelectedItem] = useState<PublicMenuItemWithCategory | null>(null);
   const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
+  const finishedOrderIds = useRef(new Set<string>());
   const subscribeToOrders = useCallback(
     (onChange: () => void) => subscribeToActiveOrderChanges(onChange),
     [],
@@ -171,8 +172,24 @@ export function PublicMenuApp({ qrToken }: { qrToken: string }) {
   }
 
   const finishOrder = useCallback((orderId: string) => {
+    if (trackerOpen && selectedOrderId === orderId) {
+      finishedOrderIds.current.add(orderId);
+      return;
+    }
     const nextOrders = safeActiveOrderIds.filter((id) => id !== orderId);
     if (nextOrders.length !== safeActiveOrderIds.length) updateActiveOrders(nextOrders);
+    if (selectedOrderId === orderId) setSelectedOrderId(null);
+  }, [safeActiveOrderIds, selectedOrderId, trackerOpen, updateActiveOrders]);
+
+  const handleTrackerOpenChange = useCallback((open: boolean) => {
+    setTrackerOpen(open);
+    if (open) return;
+
+    const finishedIds = finishedOrderIds.current;
+    const nextOrders = safeActiveOrderIds.filter((id) => !finishedIds.has(id));
+    if (nextOrders.length !== safeActiveOrderIds.length) updateActiveOrders(nextOrders);
+    setSelectedOrderId((current) => current && finishedIds.has(current) ? null : current);
+    finishedOrderIds.current = new Set();
   }, [safeActiveOrderIds, updateActiveOrders]);
 
   function openTracker(orderId?: string) {
@@ -364,7 +381,7 @@ export function PublicMenuApp({ qrToken }: { qrToken: string }) {
         )}
       </div>
 
-      {(safeActiveOrderIds.length > 0 || selectedOrderId) && (
+      {(safeActiveOrderIds.length > 0 || (trackerOpen && selectedOrderId)) && (
         <div className={`fixed left-1/2 z-40 w-[min(calc(100%-2rem),28rem)] -translate-x-1/2 ${itemCount > 0 && menu.canOrder ? "bottom-20" : "bottom-4"}`}>
           <Button
             type="button"
@@ -437,7 +454,7 @@ export function PublicMenuApp({ qrToken }: { qrToken: string }) {
         orderIds={safeActiveOrderIds}
         requestedOrderId={selectedOrderId}
         open={trackerOpen}
-        onOpenChange={setTrackerOpen}
+        onOpenChange={handleTrackerOpenChange}
         onSelectOrder={setSelectedOrderId}
         onOrderFinished={finishOrder}
       />
