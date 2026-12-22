@@ -6,7 +6,8 @@ export type FeatureKey =
   | "hr"
   | "activityLogs"
   | "customBranding"
-  | "pos";
+  | "pos"
+  | "inventory";
 
 export type LockedBehavior = "lock" | "hide";
 export const DEFAULT_LOCKED_BEHAVIOR: LockedBehavior = "lock";
@@ -34,6 +35,7 @@ export const HOTEL_NAV_ITEMS: NavItem[] = [
     ],
   },
   { id: "tables", labelKey: "nav.tables", href: "/dashboard/tables", icon: "table", roles: ["OWNER", "MANAGER", "WAITER"], showInMobileBottomNav: true },
+  { id: "inventory", labelKey: "nav.inventory", href: "/dashboard/inventory", icon: "boxes", roles: ["OWNER", "MANAGER", "CHEF"], requiredFeature: "inventory", lockedBehavior: "lock" },
   { id: "reviews", labelKey: "nav.reviews", href: "/dashboard/reviews", icon: "star", roles: ["OWNER", "MANAGER"] },
   {
     id: "menu", labelKey: "nav.menu", icon: "utensils", roles: ["OWNER", "MANAGER", "CHEF"], showInMobileBottomNav: true, href: "/dashboard/menu/items",

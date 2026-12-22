@@ -39,6 +39,7 @@ const iconMap: Record<string, Icons.LucideIcon> = {
   MessageSquare: Icons.MessageSquare,
   settings: Icons.Settings,
   star: Icons.Star,
+  boxes: Icons.Boxes,
 };
 
 function NavIcon({ name }: { name: string }) {

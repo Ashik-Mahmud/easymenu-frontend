@@ -37,6 +37,7 @@ interface PlanOption {
   maxTables?: number;
   maxStaff?: number;
   hasAnalytics?: boolean;
+  hasInventory?: boolean;
   includedSmsCredits?: number;
 }
 
@@ -52,11 +53,12 @@ export default function SubscriptionPage() {
   const debouncedPlanSearch = useDebounce(planSearch);
   const isHydrated = useAuthStore((state) => state.isHydrated);
   const accessToken = useAuthStore((state) => state.accessToken);
+  const hotelId = useAuthStore((state) => state.user?.hotelId);
   const smsBalance = useSmsBalance();
   const results = useQueries({
     queries: [
       {
-        queryKey: ["subscriptions", "current"],
+        queryKey: ["subscriptions", "current", hotelId],
         queryFn: async () => (await api.get<CurrentData>("/subscriptions/current")).data,
         enabled: isHydrated && Boolean(accessToken),
       },
@@ -133,6 +135,12 @@ export default function SubscriptionPage() {
             progress={progress(data?.tablesUsed, data?.maxTables ?? data?.plan?.maxTables)}
             number={number}
           />
+          <div className="flex items-center rounded-lg border p-3 sm:col-span-2">
+            <PlanFeature
+              label={data?.plan?.hasInventory ? t("inventoryIncluded") : t("inventoryNotIncluded")}
+              included={Boolean(data?.plan?.hasInventory)}
+            />
+          </div>
           <UsageMeter
             label={t("staffUsage")}
             used={data?.staffUsed ?? 0}
@@ -189,6 +197,10 @@ export default function SubscriptionPage() {
                 <PlanFeature label={t("maxTables", { count: number.format(plan.maxTables ?? 0) })} />
                 <PlanFeature label={t("maxStaff", { count: number.format(plan.maxStaff ?? 0) })} />
                 <PlanFeature label={plan.hasAnalytics ? t("analyticsIncluded") : t("analyticsNotIncluded")} included={Boolean(plan.hasAnalytics)} />
+                <PlanFeature
+                  label={plan.hasInventory ? t("inventoryIncluded") : t("inventoryNotIncluded")}
+                  included={Boolean(plan.hasInventory)}
+                />
                 {(plan.includedSmsCredits ?? 0) > 0 && (
                   <PlanFeature
                     label={t("includedSmsCredits", { count: number.format(plan.includedSmsCredits ?? 0) })}

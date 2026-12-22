@@ -39,6 +39,7 @@ export interface SubscriptionPlan {
   maxTables?: number;
   maxStaff?: number;
   hasAnalytics?: boolean;
+  hasInventory?: boolean;
   includedSmsCredits?: number;
   features?: Record<string, boolean>;
   [key: string]: unknown;

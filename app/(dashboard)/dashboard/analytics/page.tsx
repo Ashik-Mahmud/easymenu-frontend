@@ -16,10 +16,9 @@ interface AnalyticsData {
   todaySales?: number;
   totalSales?: number;
   todayOrders?: number;
-  totalOrders?: number;
-  activeOrders?: number;
-  tablesOccupied?: number;
-  tablesTotal?: number;
+  todayOrdersCount?: number;
+  activeOrdersCount?: number;
+  tablesSummary?: { occupied: number; total: number };
   topSellingItems?: Array<{ id?: string; name: string; quantitySold: number; sales?: number }>;
   revenueTrend?: Array<{ date: string; revenue: number }>;
 }
@@ -42,9 +41,9 @@ export default function AnalyticsPage() {
   const money = new Intl.NumberFormat(locale === "bn" ? "bn-BD" : "en-BD", { style: "currency", currency: "BDT", maximumFractionDigits: 0 });
   const stats = [
     { title: labels("totalSales"), value: money.format(data?.totalSales ?? data?.todaySales ?? 0), icon: Activity },
-    { title: labels("orders"), value: number.format(data?.totalOrders ?? data?.todayOrders ?? 0), icon: ClipboardList },
-    { title: labels("activeOrders"), value: number.format(data?.activeOrders ?? 0), icon: Activity },
-    { title: labels("tablesOccupied"), value: `${number.format(data?.tablesOccupied ?? 0)} / ${number.format(data?.tablesTotal ?? 0)}`, icon: Table2 },
+    { title: labels("orders"), value: number.format(data?.todayOrdersCount ?? 0), icon: ClipboardList },
+    { title: labels("activeOrders"), value: number.format(data?.activeOrdersCount ?? 0), icon: Activity },
+    { title: labels("tablesOccupied"), value: `${number.format(data?.tablesSummary?.occupied ?? 0)} / ${number.format(data?.tablesSummary?.total ?? 0)}`, icon: Table2 },
   ];
 
   return (
@@ -52,12 +51,12 @@ export default function AnalyticsPage() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div><h1 className="text-2xl font-semibold">{t("title")}</h1><p className="mt-1 text-sm text-muted-foreground">{t("description")}</p></div>
         <div className="flex gap-1 rounded-lg border p-1" aria-label={labels("analyticsRange")}>
-          {([7, 30, 90] as const).map((range) => <Button key={range} type="button" size="sm" variant={days === range ? "secondary" : "ghost"} onClick={() => setDays(range)}>{labels(`days.${range}`)}</Button>)}
+          {([7, 30, 90] as const).map((range) => <Button key={range} type="button" size="sm" variant={days === range ? "destructive" : "ghost"} onClick={() => setDays(range)}>{labels(`days.${range}`)}</Button>)}
         </div>
       </div>
       {query.isError && <Alert variant="destructive"><AlertTitle>{labels("loadFailed")}</AlertTitle><AlertDescription>{t("loadErrorDescription")}</AlertDescription></Alert>}
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        {stats.map(({ title, value, icon: Icon }) => <Card key={title}><CardHeader className="flex flex-row items-center justify-between pb-2"><CardTitle className="text-sm font-medium">{title}</CardTitle><Icon className="size-4 text-muted-foreground" /></CardHeader><CardContent><p className="text-2xl font-semibold">{value}</p></CardContent></Card>)}
+        {stats.map(({ title, value, icon: Icon }) => <Card key={title}><CardHeader className="flex flex-row items-center justify-between pb-2"><CardTitle className="text-sm font-medium">{title}</CardTitle><Icon className="size-4 text-muted-foreground" /></CardHeader><CardContent><p className="text-2xl font-semibold font-mono">{value}</p></CardContent></Card>)}
       </div>
       <div className="grid gap-4 xl:grid-cols-[1.6fr_1fr]">
         <Card>
@@ -71,7 +70,7 @@ export default function AnalyticsPage() {
                   <XAxis dataKey="date" tickLine={false} axisLine={false} />
                   <YAxis tickFormatter={(value: number) => money.format(value)} tickLine={false} axisLine={false} />
                   <Tooltip formatter={(value) => money.format(Number(value ?? 0))} />
-                  <Area type="monotone" dataKey="revenue" stroke="var(--primary)" fill="url(#analyticsRevenueFill)" />
+                  <Area type="monotone" dataKey="sales" stroke="var(--primary)" fill="url(#analyticsRevenueFill)" />
                 </AreaChart>
               </ResponsiveContainer>
             </div> : <EmptyState compact icon={ChartNoAxesCombined} title={empty("revenueEmptyTitle")} description={empty("revenueEmptyDescription")} />}
