@@ -30,8 +30,8 @@ export const HOTEL_NAV_ITEMS: NavItem[] = [
     id: "orders", labelKey: "nav.orders", icon: "shopping-cart", roles: ["OWNER", "MANAGER", "CHEF", "WAITER"], showInMobileBottomNav: true,href: "/dashboard/orders",
     children: [
       { id: "live-orders", labelKey: "nav.liveOrders", href: "/dashboard/orders", icon: "bell", roles: ["OWNER", "MANAGER", "CHEF", "WAITER"] },
-      { id: "pos", labelKey: "nav.manualPos", href: "/dashboard/pos", icon: "credit-card", roles: ["OWNER", "MANAGER", "CHEF", "WAITER"], requiredFeature: "pos" },
-      { id: "service-requests", labelKey: "nav.serviceRequests", href: "/dashboard/service-requests", icon: "concierge-bell", roles: ["OWNER", "MANAGER", "CHEF", "WAITER"] },
+      { id: "pos", labelKey: "nav.manualPos", href: "/dashboard/pos", icon: "credit-card", roles: ["OWNER", "MANAGER", "WAITER"], requiredFeature: "pos" },
+      { id: "service-requests", labelKey: "nav.serviceRequests", href: "/dashboard/service-requests", icon: "concierge-bell", roles: ["OWNER", "MANAGER", "WAITER"] },
     ],
   },
   { id: "tables", labelKey: "nav.tables", href: "/dashboard/tables", icon: "table", roles: ["OWNER", "MANAGER", "WAITER"], showInMobileBottomNav: true },
@@ -48,11 +48,11 @@ export const HOTEL_NAV_ITEMS: NavItem[] = [
     id: "accounting", labelKey: "nav.accounting", icon: "calculator", roles: ["OWNER", "MANAGER"], requiredFeature: "accounting",
     children: [
       { id: "expenses", labelKey: "nav.expenses", href: "/dashboard/accounting/expenses", icon: "receipt", roles: ["OWNER", "MANAGER"], requiredFeature: "accounting" },
-      { id: "profit-loss", labelKey: "nav.profitLoss", href: "/dashboard/accounting/summary", icon: "chart-no-axes-combined", roles: ["OWNER", "MANAGER"], requiredFeature: "accounting" },
+      { id: "profit-loss", labelKey: "nav.profitLoss", href: "/dashboard/accounting/summary", icon: "chart-no-axes-combined", roles: ["OWNER", ], requiredFeature: "accounting" },
     ],
   },
   {
-    id: "hr", labelKey: "nav.hr", icon: "users", roles: ["OWNER", "MANAGER"], requiredFeature: "hr",
+    id: "hr", labelKey: "nav.hr", icon: "users", roles: ["OWNER"], requiredFeature: "hr",
     children: [
       { id: "staff", labelKey: "nav.staff", href: "/dashboard/hr/staff", icon: "user-round", roles: ["OWNER", "MANAGER"], requiredFeature: "hr" },
       { id: "attendance", labelKey: "nav.attendance", href: "/dashboard/hr/attendance", icon: "calendar-check", roles: ["OWNER", "MANAGER"], requiredFeature: "hr" },
