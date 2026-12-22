@@ -51,6 +51,12 @@ export interface PublicOrderItem {
   name: string;
   price: number;
   quantity: number;
+  menuItem?: {
+    id?: string;
+    name: string;
+    imageUrl?: string | null;
+    preparationTime?: number | null;
+  };
 }
 
 export interface PublicOrder {
@@ -66,6 +72,7 @@ export interface PublicOrder {
   hasOverallReview?: boolean;
   reviewedMenuItemIds?: string[];
   items: PublicOrderItem[];
+  estimatedPrepMinutes?: number | null;
   createdAt: string;
 }
 

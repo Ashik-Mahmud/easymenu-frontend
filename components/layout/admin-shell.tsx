@@ -1,23 +1,23 @@
 "use client";
 
-import * as Icons from "lucide-react";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useState, type ReactNode } from "react";
-import { useTranslations } from "next-intl";
-import { Building, ChartNoAxesColumn, History, LayoutDashboard, Menu, Palette, BadgeDollarSign, MessageSquare } from "lucide-react";
-import { ADMIN_NAV_ITEMS } from "@/config/access-control";
 import { RouteGuard } from "@/components/guards/route-guard";
 import { LanguageToggle } from "@/components/layout/language-toggle";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { UserMenu } from "@/components/layout/user-menu";
-import { useAuthSync } from "@/hooks/use-auth-sync";
-import { cn } from "@/lib/utils";
-import { useBrandThemeStore, type Brand } from "@/stores/brand-theme.store";
-import { useAuthStore } from "@/stores/auth.store";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { ADMIN_NAV_ITEMS } from "@/config/access-control";
+import { useAuthSync } from "@/hooks/use-auth-sync";
+import { cn } from "@/lib/utils";
+import { useAuthStore } from "@/stores/auth.store";
+import { useBrandThemeStore, type Brand } from "@/stores/brand-theme.store";
+import * as Icons from "lucide-react";
+import { BadgeDollarSign, Building, ChartNoAxesColumn, History, LayoutDashboard, Menu, MessageSquare, Palette } from "lucide-react";
+import { useTranslations } from "next-intl";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useState, type ReactNode } from "react";
 
 const iconMap: Record<string, Icons.LucideIcon> = {
   "layout-dashboard": LayoutDashboard,
@@ -64,7 +64,7 @@ function AdminNavigation({ onNavigate }: { onNavigate?: () => void }) {
   );
 }
 
-function BrandPicker() {
+export function BrandPicker() {
   const t = useTranslations("theme");
   const brand = useBrandThemeStore((state) => state.brand);
   const setBrand = useBrandThemeStore((state) => state.setBrand);
