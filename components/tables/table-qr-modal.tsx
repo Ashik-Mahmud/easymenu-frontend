@@ -2,11 +2,13 @@
 
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { TableQrCard } from "@/components/tables/table-qr-card";
+import { toPng } from "html-to-image";
 import { api } from "@/lib/api";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Copy, Download, Printer, RefreshCw } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { QRCodeCanvas } from "qrcode.react";
+import { createPortal } from "react-dom";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 
@@ -33,6 +35,7 @@ export function TableQrModal({
   const t = useTranslations("liveOps");
   const queryClient = useQueryClient();
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const link = table && typeof window !== "undefined"
     ? `${window.location.origin}/m/${table.qrToken}`
@@ -56,6 +59,21 @@ export function TableQrModal({
     anchor.download = `${table?.name ?? "table"}-qr.png`;
     anchor.click();
   };
+  const downloadCard = async () => {
+    if (!cardRef.current || !table) return;
+    try {
+      const dataUrl = await toPng(cardRef.current, { pixelRatio: 3, cacheBust: true });
+      const anchor = document.createElement("a");
+      const slug = table.name.trim().toLowerCase()
+        .replace(/[^\p{L}\p{N}]+/gu, "-")
+        .replace(/^-|-$/g, "") || "table";
+      anchor.href = dataUrl;
+      anchor.download = `qr-card-${slug}.png`;
+      anchor.click();
+    } catch {
+      toast.error(t("qrCardDownloadFailed"));
+    }
+  };
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(link);
@@ -75,65 +93,29 @@ export function TableQrModal({
     </DialogHeader>
 
     {table && (
-      <div className="print-card mx-auto w-full max-w-[320px] overflow-hidden rounded-2xl border border-zinc-200 bg-white text-center text-zinc-900 shadow-sm">
-        {/* Top Accent Strip */}
-        <div className="h-1.5 w-full bg-primary" />
-
-        <div className="px-6 pt-5 pb-4">
-          {/* Hotel Name */}
-          <p className="text-xs font-semibold tracking-wider text-zinc-500 uppercase">
-            {hotelName}
-          </p>
-
-          {/* Table / Cabin Pill */}
-          <div className="mt-2 inline-flex items-center justify-center rounded-full bg-zinc-900 px-4 py-1 text-sm font-bold tracking-tight text-white">
-            {table.name}
-          </div>
-
-          {/* Framed QR Container with Scanner Corner Brackets */}
-          <div className="relative mx-auto mt-5 inline-flex items-center justify-center rounded-2xl border border-zinc-100 bg-white p-3 shadow-sm">
-            {/* Corner Brackets */}
-            <span className="pointer-events-none absolute top-0 left-0 h-5 w-5 rounded-tl-xl border-t-[3px] border-l-[3px] border-primary" />
-            <span className="pointer-events-none absolute top-0 right-0 h-5 w-5 rounded-tr-xl border-t-[3px] border-r-[3px] border-primary" />
-            <span className="pointer-events-none absolute bottom-0 left-0 h-5 w-5 rounded-bl-xl border-b-[3px] border-l-[3px] border-primary" />
-            <span className="pointer-events-none absolute right-0 bottom-0 h-5 w-5 rounded-br-xl border-r-[3px] border-b-[3px] border-primary" />
-
-            <QRCodeCanvas
-              ref={canvasRef}
-              value={link}
-              size={200}
-              level="H"
-              includeMargin
-              bgColor="#FFFFFF"
-              fgColor="#09090B"
-              className="mx-auto block h-auto max-w-full rounded-lg"
-            />
-          </div>
-
-          {/* Call to Action */}
-          <p className="mt-4 text-sm font-bold text-zinc-900">
-            {t("scanToOrder")}
-          </p>
-          <p className="mt-0.5 text-[11px] text-zinc-500">
-            {table?.capacity ? `${hotelName} · ` : ""}Camera / QR Scanner
-          </p>
-        </div>
-
-        {/* Footer Brand Strip */}
-        <div className="border-t border-dashed border-zinc-200 bg-zinc-50 px-4 py-2">
-          <p className="text-[10px] font-medium tracking-wide text-zinc-400">
-            Powered by <span className="font-semibold text-zinc-600">EasyMenu</span>
-          </p>
-        </div>
+      <div className="single-qr-card-preview">
+        <TableQrCard
+          cardRef={cardRef}
+          canvasRef={canvasRef}
+          hotelName={hotelName}
+          tableName={table.name}
+          link={link}
+          scanToOrderLabel={t("scanToOrder")}
+          scannerCaption={table.capacity ? `${hotelName} · Camera / QR Scanner` : "Camera / QR Scanner"}
+        />
       </div>
     )}
 
     {/* Organized Action Footer */}
     <div className="flex flex-col gap-2 pt-1">
-      <div className="grid grid-cols-3 gap-2">
+      <div className="grid grid-cols-2 gap-2">
         <Button type="button" variant="outline" size="sm" onClick={download} className="w-full gap-1.5">
           <Download className="h-3.5 w-3.5" />
-          <span className="truncate">{t("downloadPng")}</span>
+          <span className="truncate">{t("downloadRawQr")}</span>
+        </Button>
+        <Button type="button" variant="outline" size="sm" onClick={() => void downloadCard()} className="w-full gap-1.5">
+          <Download className="h-3.5 w-3.5" />
+          <span className="truncate">{t("downloadQrCard")}</span>
         </Button>
         <Button type="button" variant="outline" size="sm" onClick={() => window.print()} className="w-full gap-1.5">
           <Printer className="h-3.5 w-3.5" />
@@ -160,6 +142,18 @@ export function TableQrModal({
     </div>
   </DialogContent>
 </Dialog>
+{open && table && link && createPortal(
+  <div className="single-qr-print-area" aria-hidden="true">
+    <TableQrCard
+      hotelName={hotelName}
+      tableName={table.name}
+      link={link}
+      scanToOrderLabel={t("scanToOrder")}
+      scannerCaption={table.capacity ? `${hotelName} · Camera / QR Scanner` : "Camera / QR Scanner"}
+    />
+  </div>,
+  document.body,
+)}
 
 <Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>
   <DialogContent className="sm:max-w-sm">

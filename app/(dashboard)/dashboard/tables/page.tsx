@@ -3,6 +3,7 @@
 import { LoadingCards } from "@/components/dashboard/loading-cards";
 import { useUpgradeModalStore } from "@/components/guards/upgrade-plan-modal";
 import { PaginationControls } from "@/components/shared/pagination-controls";
+import { BulkQrPrintModal } from "@/components/tables/bulk-qr-print-modal";
 import { TableFormDialog } from "@/components/tables/table-form-dialog";
 import { TableQrModal } from "@/components/tables/table-qr-modal";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -44,6 +45,7 @@ export default function TablesPage() {
   const [formOpen, setFormOpen] = useState(false);
   const [qrTable, setQrTable] = useState<TableInfo | null>(null);
   const [qrOpen, setQrOpen] = useState(false);
+  const [bulkQrOpen, setBulkQrOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(10);
@@ -66,6 +68,29 @@ export default function TablesPage() {
     queryFn: async () => {
       const response = await api.get<unknown>("/tables", { params: { page: 1, limit: 1 } });
       return normalizePaginatedResponse<TableInfo>(response.data, 1, 1).meta.total;
+    },
+  });
+  const bulkTablesQuery = useQuery({
+    queryKey: ["tables", "bulk-qr-print", tableCountQuery.data],
+    enabled: bulkQrOpen && Boolean(tableCountQuery.data),
+    queryFn: async () => {
+      const pageSize = 100;
+      const allTables: TableInfo[] = [];
+      let pageNumber = 1;
+      let total = tableCountQuery.data ?? 0;
+
+      while (allTables.length < total) {
+        const response = await api.get<unknown>("/tables", {
+          params: { page: pageNumber, limit: pageSize },
+        });
+        const result = normalizePaginatedResponse<TableInfo>(response.data, pageNumber, pageSize);
+        if (result.items.length === 0) break;
+        allTables.push(...result.items);
+        total = result.meta.total || total;
+        pageNumber += 1;
+      }
+
+      return allTables;
     },
   });
   const orderingMutation = useMutation({
@@ -108,12 +133,18 @@ export default function TablesPage() {
     <div className="space-y-5">
       <div className="flex items-start justify-between gap-3">
         <div><h1 className="text-2xl font-semibold">{t("tablesTitle")}</h1><p className="mt-1 text-sm text-muted-foreground">{t("tablesDescription")}</p></div>
-        {canManage && (
-          <Button type="button" onClick={addTable} variant={atLimit ? "outline" : "default"}>
-            {atLimit ? <Lock /> : <Plus />}
-            {t("addTable")}
+        <div className="flex flex-wrap justify-end gap-2">
+          <Button type="button" variant="outline" disabled={!tables.length} onClick={() => setBulkQrOpen(true)}>
+            <QrCode />
+            {t("printAllQr")}
           </Button>
-        )}
+          {canManage && (
+            <Button type="button" onClick={addTable} variant={atLimit ? "outline" : "default"}>
+              {atLimit ? <Lock /> : <Plus />}
+              {t("addTable")}
+            </Button>
+          )}
+        </div>
       </div>
       {atLimit && <Alert><Lock className="size-4" /><AlertTitle>{t("tablesLimitReached")}</AlertTitle><AlertDescription>{t("tablesLimitDescription", { count: maxTables })}</AlertDescription></Alert>}
       <div className="relative max-w-sm">
@@ -288,7 +319,25 @@ export default function TablesPage() {
         />
       )}
       <TableFormDialog key={formTable?.id ?? "new"} table={formTable} open={formOpen} onOpenChange={setFormOpen} />
-      <TableQrModal hotelName={hotel?.name ?? ""} table={qrTable} open={qrOpen} onOpenChange={setQrOpen} canRegenerate={canManage} />
+      {qrOpen && (
+        <TableQrModal
+          hotelName={hotel?.name ?? ""}
+          table={qrTable}
+          open={qrOpen}
+          onOpenChange={setQrOpen}
+          canRegenerate={canManage}
+        />
+      )}
+      {bulkQrOpen && (
+        <BulkQrPrintModal
+          hotelName={hotel?.name ?? ""}
+          tables={bulkTablesQuery.data ?? []}
+          open={bulkQrOpen}
+          onOpenChange={setBulkQrOpen}
+          isLoading={bulkTablesQuery.isPending}
+          isError={bulkTablesQuery.isError}
+        />
+      )}
     </div>
   );
 }
